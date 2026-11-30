@@ -37,6 +37,7 @@ import {
   type MenuVisibility,
 } from '../../lib/rpc'
 import { Arrow } from '../../components/Arrow'
+import { EveningFolds, closesToIso, type EveningValue } from './EveningOptions'
 
 // The order the questions are actually asked in, which is not the order the
 // enum was written in. A table decides *whether phones come out* first — hands
@@ -128,6 +129,13 @@ export function CustomRoundPage() {
   // value instead of a flag and a number, because they were one question.
   const [seats, setSeats] = useState<number | null>(start.seats)
   const [menuVisibility, setMenuVisibility] = useState<MenuVisibility>(start.menuVisibility)
+  // Which kind of dinner, when, and how the fridge talks (0112–0114).
+  const [evening, setEvening] = useState<EveningValue>({
+    dinnerKind: start.dinnerKind ?? 'SECRET',
+    datePoll: start.datePoll ?? false,
+    datePollCloses: null,
+    freeMessages: start.freeMessages ?? false,
+  })
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   // Saving these answers under a name, so the grid carries them next time.
@@ -183,6 +191,12 @@ export function CustomRoundPage() {
       costMode,
       budget,
       menuVisibility,
+      dinnerKind: evening.dinnerKind,
+      datePoll: evening.datePoll,
+      datePollClosesAt: closesToIso(evening.datePollCloses),
+      freeMessages: evening.freeMessages,
+      // Nobody ranks a dinner everybody cooked together.
+      ...(evening.dinnerKind === 'SHARED_MENU' ? { votingMode: 'DISABLED' as VotingMode } : {}),
     }
   }
 
@@ -228,6 +242,15 @@ export function CustomRoundPage() {
           <label htmlFor="name">{t('rounds.name')}</label>
           <input id="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
+
+        {/* The evening itself, first: the kind of dinner changes what half
+            of the questions below even mean. */}
+        <section className="rules rules--group">
+          <header className="rules__head">
+            <h2 className="rules__title">{t('evening.group')}</h2>
+          </header>
+          <EveningFolds value={evening} onChange={setEvening} />
+        </section>
 
         <section className="rules rules--group">
           <header className="rules__head">

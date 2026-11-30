@@ -1,9 +1,13 @@
 import {
   createRound,
   setCostSettings,
+  setDatePoll,
+  setDinnerKind,
+  setFreeMessages,
   setMenuVisibility,
   toCents,
   type FilRougeCategory,
+  type DinnerKind,
   type FilRougeScope,
   type MenuVisibility,
   type NameTheme,
@@ -48,6 +52,15 @@ export interface RoundSetup {
   /** Typed by a person, so a string: '12.50'. Empty unless costMode is BUDGET. */
   budget: string
   menuVisibility: MenuVisibility
+  /** SECRET, or a menu cooked together (0114). Optional so a card saved
+   *  before it existed still reads. */
+  dinnerKind?: DinnerKind
+  /** The table decides the date (0113). */
+  datePoll?: boolean
+  /** ISO deadline for answers, or null: once everybody has answered. */
+  datePollClosesAt?: string | null
+  /** Free text on the fridge (0112). */
+  freeMessages?: boolean
 }
 
 /** The dinner this app is about, with nothing decided: a covered table, one
@@ -72,6 +85,10 @@ export const DEFAULT_SETUP: RoundSetup = {
   costMode: 'NONE',
   budget: '',
   menuVisibility: 'HIDDEN',
+  dinnerKind: 'SECRET',
+  datePoll: false,
+  datePollClosesAt: null,
+  freeMessages: false,
 }
 
 /** The cards on the grid. `QUESTIONS` opens the four questions in place and
@@ -202,6 +219,22 @@ export async function applySetup(name: string, setup: RoundSetup): Promise<strin
 
   if (setup.menuVisibility !== 'HIDDEN') {
     await setMenuVisibility(roundId, setup.menuVisibility)
+  }
+
+  // The three evening decisions (0112–0114), each its own small call for the
+  // same reason as the two above.
+  if (setup.dinnerKind === 'SHARED_MENU') {
+    await setDinnerKind(roundId, 'SHARED_MENU')
+  }
+  if (setup.datePoll) {
+    // A deadline already in the past is dropped rather than refused: the
+    // dinner exists, and "when everybody has answered" is the safe reading.
+    const closes =
+      setup.datePollClosesAt && new Date(setup.datePollClosesAt) > new Date() ? setup.datePollClosesAt : null
+    await setDatePoll(roundId, true, closes)
+  }
+  if (setup.freeMessages) {
+    await setFreeMessages(roundId, true)
   }
 
   return roundId

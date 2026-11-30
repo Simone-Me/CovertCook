@@ -11,6 +11,7 @@ import { ExclusionsList } from './ExclusionsPanel'
 import { useFilRougeLabel } from '../../lib/filRouge'
 import { PhaseMenu } from './PhaseMenu'
 import { InlineConfirm } from '../../components/InlineConfirm'
+import { EveningSettings } from './EveningOptions'
 import {
   advancePhase,
   previousPhaseFor,
@@ -186,6 +187,9 @@ export function RoundSettingsPage() {
           voting off, or whether they were the one approving people — and no
           way to tell which of it is still changeable. */}
 
+      {/* Kind of dinner, date decided together, free text (0112–0114). */}
+      <EveningSettings round={round} />
+
       <Fold title={t('rounds.settings.dinerInfo')}>
         {detailsLocked && <p className="muted">{t('rounds.settings.detailsLockedNote')}</p>}
         <form onSubmit={onSaveDetails} className="stack card">
@@ -221,6 +225,7 @@ export function RoundSettingsPage() {
             value={dinnerAt ?? toLocalInputValue(round.dinner_at)}
             onChange={(e) => setDinnerAt(e.target.value)}
           />
+          {round.date_poll && <p className="muted" style={{ margin: '4px 0 0' }}>{t('datePoll.settingsNote')}</p>}
         </div>
 
         <div>

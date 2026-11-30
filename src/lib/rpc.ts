@@ -2160,6 +2160,30 @@ export async function postToBoard(
   return unwrap(res)
 }
 
+/** A typed line on the fridge, where the host has switched free text on
+ *  (0112). Goes through guardedRpc, so a vulgar word is refused before it
+ *  leaves the phone. */
+export async function postFreeToBoard(roundId: string, body: string, parentId: string | null = null) {
+  const res = await guardedRpc('post_free_to_board', {
+    p_round_id: roundId,
+    p_body: body,
+    p_parent_id: parentId,
+  })
+  return unwrap(res)
+}
+
+/** The Executive Chef takes a line (and its answers) off the fridge (0112). */
+export async function hostDeleteBoardMessage(messageId: string) {
+  const res = await guardedRpc('host_delete_board_message', { p_message_id: messageId })
+  return unwrap(res)
+}
+
+/** Host switch: free text on the fridge for this dinner (0112). */
+export async function setFreeMessages(roundId: string, value: boolean) {
+  const res = await guardedRpc('set_free_messages', { p_round_id: roundId, p_value: value })
+  return unwrap(res)
+}
+
 /** OPEN starts something, REPLY answers one (0088). */
 export type BoardRole = 'OPEN' | 'REPLY'
 
@@ -2444,4 +2468,150 @@ export async function submitScanFeedback(v: {
   const rows = unwrap(res) as { out_precision: number | null; out_recall: number | null; out_jaccard: number | null }[]
   const r = rows[0]
   return { precision: r?.out_precision ?? null, recall: r?.out_recall ?? null, jaccard: r?.out_jaccard ?? null }
+}
+
+// ---------------------------------------------------------------------------
+// A date the table agrees on (0113).
+// ---------------------------------------------------------------------------
+
+/** Parts of a day, as bits: 1 morning, 2 afternoon, 4 evening; 7 all day. */
+export const DAY_PARTS = [1, 2, 4] as const
+export const ALL_DAY = 7
+
+export interface DatePollAnswer {
+  member_id: string
+  display_name: string | null
+  secret_name: string | null
+  is_me: boolean
+  /** YYYY-MM-DD */
+  day: string
+  parts: number
+}
+
+export async function setDatePoll(roundId: string, enabled: boolean, closesAt: string | null) {
+  const res = await guardedRpc('set_date_poll', {
+    p_round_id: roundId,
+    p_enabled: enabled,
+    p_closes_at: closesAt,
+  })
+  return unwrap(res)
+}
+
+export async function setMyAvailability(roundId: string, day: string, parts: number) {
+  const res = await guardedRpc('set_my_availability', { p_round_id: roundId, p_day: day, p_parts: parts })
+  return unwrap(res)
+}
+
+export async function getDatePoll(roundId: string) {
+  const res = await guardedRpc('get_date_poll', { p_round_id: roundId })
+  return unwrap<DatePollAnswer[]>(res)
+}
+
+/** Null day reopens the poll. Time as 'HH:MM', or null for the part's default. */
+export async function confirmDinnerDate(roundId: string, day: string | null, part: number | null, time: string | null) {
+  const res = await guardedRpc('confirm_dinner_date', {
+    p_round_id: roundId,
+    p_day: day,
+    p_part: part,
+    p_time: time,
+  })
+  return unwrap(res)
+}
+
+// ---------------------------------------------------------------------------
+// The second kind of dinner: a menu cooked together (0114).
+// ---------------------------------------------------------------------------
+
+export type DinnerKind = 'SECRET' | 'SHARED_MENU'
+export const DINNER_KINDS: DinnerKind[] = ['SECRET', 'SHARED_MENU']
+
+export interface SharedMenuIngredient {
+  id: string
+  name: string
+  claimed_by: string | null
+  mine: boolean
+  /** How the person bringing it brings it: "200 g", "wholemeal". */
+  note: string | null
+  /** Null for the recipe as proposed; who added it otherwise. */
+  added_by: string | null
+  added_by_me: boolean
+}
+
+export interface SharedMenuProposal {
+  id: string
+  title: string
+  notes: string | null
+  author: string | null
+  mine: boolean
+  chosen: boolean
+  votes: number
+  voted: boolean
+  voters: string[]
+  ingredients: SharedMenuIngredient[]
+}
+
+export interface SharedMenuExtra {
+  id: string
+  what: string
+  who: string | null
+  mine: boolean
+}
+
+export interface SharedMenuData {
+  proposals: SharedMenuProposal[]
+  extras: SharedMenuExtra[]
+}
+
+export async function setDinnerKind(roundId: string, kind: DinnerKind) {
+  const res = await guardedRpc('set_dinner_kind', { p_round_id: roundId, p_kind: kind })
+  return unwrap(res)
+}
+
+export async function getSharedMenu(roundId: string) {
+  const res = await guardedRpc('get_shared_menu', { p_round_id: roundId })
+  return unwrap<SharedMenuData>(res)
+}
+
+export async function addMenuProposal(roundId: string, title: string, notes: string, ingredients: string[]) {
+  const res = await guardedRpc('add_menu_proposal', {
+    p_round_id: roundId,
+    p_title: title,
+    p_notes: notes,
+    p_ingredients: ingredients,
+  })
+  return unwrap<string>(res)
+}
+
+export async function deleteMenuProposal(proposalId: string) {
+  return unwrap(await guardedRpc('delete_menu_proposal', { p_proposal_id: proposalId }))
+}
+
+export async function toggleMenuVote(proposalId: string) {
+  return unwrap<boolean>(await guardedRpc('toggle_menu_vote', { p_proposal_id: proposalId }))
+}
+
+export async function setMenuChosen(proposalId: string, chosen: boolean) {
+  return unwrap(await guardedRpc('set_menu_chosen', { p_proposal_id: proposalId, p_chosen: chosen }))
+}
+
+export async function addMenuIngredient(proposalId: string, name: string) {
+  return unwrap<string>(await guardedRpc('add_menu_ingredient', { p_proposal_id: proposalId, p_name: name }))
+}
+
+export async function deleteMenuIngredient(ingredientId: string) {
+  return unwrap(await guardedRpc('delete_menu_ingredient', { p_ingredient_id: ingredientId }))
+}
+
+export async function claimMenuIngredient(ingredientId: string, claim: boolean, note: string | null = null) {
+  return unwrap(
+    await guardedRpc('claim_menu_ingredient', { p_ingredient_id: ingredientId, p_claim: claim, p_note: note }),
+  )
+}
+
+export async function addMenuExtra(roundId: string, what: string) {
+  return unwrap<string>(await guardedRpc('add_menu_extra', { p_round_id: roundId, p_what: what }))
+}
+
+export async function deleteMenuExtra(extraId: string) {
+  return unwrap(await guardedRpc('delete_menu_extra', { p_extra_id: extraId }))
 }

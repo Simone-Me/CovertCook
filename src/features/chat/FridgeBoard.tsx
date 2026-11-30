@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../lib/auth'
 import { faceFor } from '../../lib/themes'
 import { Popup } from '../../components/Popup'
+import { findProfanity } from '../../lib/profanity'
 import { useRound, useRoundMembers } from '../rounds/hooks'
 import {
   getBoard,
@@ -11,7 +12,9 @@ import {
   markBoardRead,
   postToBoard,
   blockMember,
+  hostDeleteBoardMessage,
   notifyHostOfAlert,
+  postFreeToBoard,
   reportBoardMessage,
   type BoardMessage,
   type MessageTemplate,
@@ -22,8 +25,11 @@ import {
 // this app is actually set in, and because a shelf is a better shape for a
 // short cheerful line than a card is.
 //
-// The phrases are still canned (README §"Anonymity is layered"): no free
-// text, so writing style can't out anyone before the reveal.
+// The phrases are canned by default (README §"Anonymity is layered"): no free
+// text, so writing style can't out anyone before the reveal. A host can switch
+// free text on for one dinner (0112); the pin stays, and a line can be typed
+// under it. The vulgarity check warns while typing and refuses on send, and
+// the Executive Chef can take any line down.
 
 // The icon is drawn from the author's name, so it stays with them for the
 // whole evening: Chef Persil is always the carrot. That is the point now —
@@ -162,6 +168,28 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
   // than posted straight away, because the pin commits on a tap and this one
   // needs a second half.
   const [aiming, setAiming] = useState<string | null>(null)
+  // Free text, where the host allows it (0112).
+  const [draft, setDraft] = useState('')
+  // Full screen: the same fridge, with the whole window to read it in.
+  const [full, setFull] = useState(false)
+  const isHost = !!round && round.host_id === profile?.id
+  const freeText = !!round?.free_messages
+  const rude = draft.trim() ? findProfanity(draft) : null
+
+  useEffect(() => {
+    if (!full) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFull(false)
+    }
+    document.addEventListener('keydown', onKey)
+    // The page underneath must not scroll while the fridge covers it.
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [full])
 
   const { data: board } = useQuery({
     queryKey: ['rounds', roundId, 'board'],
@@ -234,6 +262,55 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
     }
   }
 
+  async function onPostFree(e: React.FormEvent) {
+    e.preventDefault()
+    const body = draft.trim()
+    if (!body || rude) return
+    setError(null)
+    setPosting(true)
+    try {
+      await postFreeToBoard(roundId, body, answering)
+      setDraft('')
+      setAnswering(null)
+      await queryClient.invalidateQueries({ queryKey: ['rounds', roundId, 'board'] })
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : ''
+      if (raw === 'RATE_LIMIT') setLimited(true)
+      setError(
+        t(`board.errors.${raw}`, { defaultValue: '' }) ||
+          (raw === 'RATE_LIMIT' ? t('board.rateLimit') : raw || t('errors.generic')),
+      )
+    } finally {
+      setPosting(false)
+    }
+  }
+
+  // The Executive Chef's eraser. No second question: the line is already
+  // visible to the whole table, and every deletion is in the audit log.
+  async function onDelete(messageId: string) {
+    setError(null)
+    try {
+      await hostDeleteBoardMessage(messageId)
+      if (answering === messageId) setAnswering(null)
+      await queryClient.invalidateQueries({ queryKey: ['rounds', roundId, 'board'] })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('errors.generic'))
+    }
+  }
+
+  const deleteButton = (messageId: string) =>
+    isHost && (
+      <button
+        type="button"
+        className="chat-act"
+        title={t('board.delete')}
+        aria-label={t('board.delete')}
+        onClick={() => onDelete(messageId)}
+      >
+        🗑
+      </button>
+    )
+
   async function onReport(messageId: string) {
     await reportBoardMessage(messageId)
     // The host is told there is something waiting rather than left to find it
@@ -264,6 +341,7 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
         <span className="chat-bubble__body">
           <span className="chat-bubble__who">{t('board.fromExecutiveChef')}</span>
           <span>{m.body}</span>
+          {isHost && <span className="row chat-bubble__foot"><span className="chat-acts">{deleteButton(m.message_id)}</span></span>}
         </span>
       </div>
     )
@@ -338,6 +416,7 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
                   </>
                 )
               )}
+              {deleteButton(m.message_id)}
             </span>
           </span>
         </span>
@@ -346,7 +425,19 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
   }
 
   return (
-    <div className="stack">
+    <div className={`stack fridge-room${full ? ' is-full' : ''}`} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? t('board.fridge') : undefined}>
+      <div className="fridge-room__bar">
+        {full && <strong className="fridge-room__title">{t('board.fridge')}</strong>}
+        <button
+          type="button"
+          className="secondary fridge-room__toggle"
+          onClick={() => setFull((v) => !v)}
+          title={full ? t('board.closeFull') : t('board.openFull')}
+          aria-label={full ? t('board.closeFull') : t('board.openFull')}
+        >
+          {full ? '×' : <>⤢ <span>{t('board.openFull')}</span></>}
+        </button>
+      </div>
       {error && <div className="error">{error}</div>}
       <Popup open={limited} title={t('chat.limitTitle')} onClose={() => setLimited(false)}>
         <p>{t('chat.limitBody')}</p>
@@ -429,6 +520,32 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
         </div>
       ) : (
         <RollingPin phrases={phrases} disabled={posting} onPick={onPost} />
+      )}
+
+      {freeText && !aiming && (
+        <form className="fridge-write" onSubmit={onPostFree}>
+          <label htmlFor="fridge-free" className="visually-hidden">
+            {t('board.freePlaceholder')}
+          </label>
+          <textarea
+            id="fridge-free"
+            rows={2}
+            maxLength={280}
+            value={draft}
+            placeholder={answering ? t('board.freeReplyPlaceholder') : t('board.freePlaceholder')}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                e.currentTarget.form?.requestSubmit()
+              }
+            }}
+          />
+          <button type="submit" disabled={posting || !draft.trim() || !!rude}>
+            {t('chat.send')}
+          </button>
+          {rude && <p className="fridge-write__warn">{t('errors.profanity', { word: rude })}</p>}
+        </form>
       )}
     </div>
   )

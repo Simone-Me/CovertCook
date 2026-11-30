@@ -4335,3 +4335,564 @@
   background: #005ea6;
   color: #fff;
 }
+
+/* ---------------------------------------------------------------------------
+ * The fridge, full screen (0112). The same room with the whole window to read
+ * it in: the compartment grows to fill whatever the pin and the writing line
+ * leave, and an × takes it back to its place on the page.
+ * ------------------------------------------------------------------------- */
+.fridge-room__bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+button.fridge-room__toggle {
+  padding: 4px 10px;
+  font-size: 14px;
+}
+
+.fridge-room.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--paper-solid);
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.fridge-room.is-full .fridge-room__bar {
+  justify-content: space-between;
+}
+
+.fridge-room.is-full .fridge-room__title {
+  font-size: 18px;
+}
+
+.fridge-room.is-full button.fridge-room__toggle {
+  font-size: 22px;
+  line-height: 1;
+  padding: 4px 12px;
+}
+
+.fridge-room.is-full .fridge {
+  height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.fridge-write {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.fridge-write textarea {
+  resize: none;
+  min-height: 44px;
+}
+
+.fridge-write__warn {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+ * When? — the availability calendar (DatePollPanel, 0113). Four colours,
+ * each with its initial beside it, so the colour is never the only signal.
+ * ------------------------------------------------------------------------- */
+:root {
+  --part-morning: #f4cf55;
+  --part-afternoon: #f29b4b;
+  --part-evening: #d9534f;
+  --part-allday: #5f9b6e;
+}
+
+.datepoll__status {
+  margin: 0;
+  font-size: 14px;
+}
+
+.datepoll__chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--diet-bg);
+  border: 1px solid var(--ok);
+}
+
+.datepoll__month {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  background: var(--paper-solid);
+}
+
+.datepoll__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  text-transform: capitalize;
+}
+
+button.datepoll__nav,
+button.datepoll__close,
+button.datepoll__eye {
+  padding: 2px 10px;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.datepoll__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.datepoll__wd {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+button.datepoll__day {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+button.datepoll__day.is-past {
+  opacity: 0.4;
+}
+
+button.datepoll__day.is-morning { background: var(--part-morning); }
+button.datepoll__day.is-afternoon { background: var(--part-afternoon); }
+button.datepoll__day.is-evening { background: var(--part-evening); color: #fff; }
+button.datepoll__day.is-allday { background: var(--part-allday); color: #fff; }
+button.datepoll__day.is-mixed { color: #2a2a2a; }
+
+button.datepoll__day.is-best {
+  box-shadow: 0 0 0 2px var(--accent-contrast), 0 0 0 4px var(--accent);
+}
+
+button.datepoll__day.is-selected {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+button.datepoll__day.is-chosen {
+  box-shadow: 0 0 0 3px var(--ok);
+}
+
+.datepoll__num {
+  font-weight: 600;
+}
+
+.datepoll__ini {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.datepoll__count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--text);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.datepoll__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.datepoll__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.datepoll__swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.datepoll__swatch.is-morning { background: var(--part-morning); }
+.datepoll__swatch.is-afternoon { background: var(--part-afternoon); }
+.datepoll__swatch.is-evening { background: var(--part-evening); }
+.datepoll__swatch.is-allday { background: var(--part-allday); }
+
+.datepoll__editor,
+.datepoll__best {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+}
+
+.datepoll__parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+button.datepoll__part {
+  padding: 7px 12px;
+  font-size: 14px;
+  color: var(--text);
+  background: #fff;
+  border: 2px solid transparent;
+}
+
+button.datepoll__part.is-morning { border-color: var(--part-morning); }
+button.datepoll__part.is-afternoon { border-color: var(--part-afternoon); }
+button.datepoll__part.is-evening { border-color: var(--part-evening); }
+button.datepoll__part.is-allday { border-color: var(--part-allday); }
+button.datepoll__part.is-morning.is-on { background: var(--part-morning); }
+button.datepoll__part.is-afternoon.is-on { background: var(--part-afternoon); }
+button.datepoll__part.is-evening.is-on { background: var(--part-evening); color: #fff; }
+button.datepoll__part.is-allday.is-on { background: var(--part-allday); color: #fff; }
+
+.datepoll__names,
+.datepoll__best ol {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+.datepoll__best li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.datepoll__best li.is-top {
+  font-weight: 600;
+}
+
+.datepoll__who {
+  font-weight: 400;
+}
+
+.datepoll__all {
+  color: var(--ok);
+}
+
+button.datepoll__pick {
+  align-self: flex-start;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+
+.datepoll__confirm {
+  flex-wrap: wrap;
+}
+
+.datepoll__confirm input {
+  width: auto;
+}
+
+.datepoll__notice {
+  border-color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+ * The menu cooked together (SharedMenuPanel, 0114).
+ * ------------------------------------------------------------------------- */
+.smenu__h {
+  font-size: 16px;
+  margin: 4px 0 0;
+}
+
+.smenu__mine {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--diet-bg);
+  border: 1px solid var(--ok);
+}
+
+.smenu__card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.smenu__card.is-chosen {
+  border: 2px solid var(--ok);
+}
+
+.smenu__cardhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.smenu__title {
+  display: block;
+  font-size: 16px;
+}
+
+.smenu__by {
+  display: block;
+}
+
+button.smenu__vote {
+  padding: 4px 10px;
+  font-size: 14px;
+  background: #fff;
+  color: var(--text);
+  border-color: var(--border);
+  white-space: nowrap;
+}
+
+button.smenu__vote.is-on {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+.smenu__notes {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.smenu__ingredients {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.smenu__ingredients li,
+.smenu__extras li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+
+.smenu__ingredients li.is-taken > :first-child {
+  color: var(--text-muted);
+}
+
+.smenu__claim {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  margin: 0;
+  font-weight: 400;
+}
+
+.smenu__claim input {
+  width: 18px;
+  height: 18px;
+}
+
+.smenu__who {
+  font-size: 13px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--env-chip);
+  color: var(--env-ink);
+  white-space: nowrap;
+}
+
+.smenu__add input,
+.smenu__extras + form input {
+  flex: 1;
+}
+
+.smenu__actions {
+  flex-wrap: wrap;
+}
+
+.smenu__actions button {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.smenu__extras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.smenu__extras li > :first-child {
+  flex: 1;
+}
+
+.env-emoji {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.smenu__claim input {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.smenu__ingredients li > span:first-child {
+  flex: 1;
+}
+
+/* The legend doubles as the brush (DatePollPanel). */
+button.datepoll__key {
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+button.datepoll__key.is-on {
+  border: 2px solid var(--text);
+  font-weight: 700;
+}
+
+.datepoll__brushhint {
+  margin: 6px 0 0;
+}
+
+/* Shared menu: a line, its note, and what the table added (0114). */
+.smenu__ingredients li {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.smenu__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+
+.smenu__name {
+  flex: 1;
+}
+
+input.smenu__note {
+  margin-left: 26px;
+  padding: 4px 8px;
+  font-size: 14px;
+  width: calc(100% - 26px);
+}
+
+.smenu__notetext {
+  margin-left: 26px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.smenu__added {
+  border-top: 1px dashed var(--border);
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.smenu__subh {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.smenu__addedby {
+  margin-left: 26px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.smenu__add input {
+  flex: 1;
+}
+
+button.datepoll__eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  padding: 6px 10px;
+}
+
+.smenu__label {
+  font-weight: 600;
+}
+
+.smenu__rows {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+}
+
+.smenu__rows input {
+  flex: 1;
+}
+
+button.smenu__addrow {
+  align-self: flex-start;
+  padding: 6px 12px;
+  font-size: 14px;
+}
