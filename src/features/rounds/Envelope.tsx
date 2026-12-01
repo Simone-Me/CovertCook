@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 // A drawer, drawn as an envelope. Two ways of opening, both of which the
-// visual direction treats as the same gesture (PRESENTATION.md, "Drawer
+// visual direction treats as the same gesture (docs/DESIGN.md, "Drawer
 // behaviour"):
 //
 //   - `to`     — the heavy ones. Navigates: the envelope lifts off the

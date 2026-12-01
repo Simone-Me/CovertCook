@@ -7,7 +7,7 @@
 //
 // Shipped as 96px WebP — 3× a 32px icon, which is every phone worth designing
 // for. The 512px masters are in assets-src/icons/, out of the build, because
-// everything in public/ is precached by the service worker (DESIGN.md §4).
+// everything in public/ is precached by the service worker (docs/DESIGN.md).
 const ICONS = {
   chefs: 'chefs',
   myRecipe: 'my-recipe',

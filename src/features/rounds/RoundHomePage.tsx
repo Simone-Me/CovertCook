@@ -215,7 +215,7 @@ export function RoundHomePage() {
   })
 
   // The Executive Chef is the one person at this table who is not anonymous:
-  // PRESENTATION.md has them standing apart from the pseudonyms, the roster
+  // The design has them standing apart from the pseudonyms, the roster
   // already marks which seat is theirs, and organising is a public act. So the
   // roster names them — and names nobody else.
   const { data: hostName } = useQuery({
@@ -337,7 +337,7 @@ export function RoundHomePage() {
   // While the door is open the server sends no names but your own (0032), so
   // the list is seats rather than people. Everyone is uncovered at the same
   // instant when the round locks — see "Quando si scoprono i chef" in
-  // DESIGN.md for why arrival order is the thing being hidden.
+  // docs/DESIGN.md for why arrival order is the thing being hidden.
   // …except on an OPEN dinner, which has no pseudonyms to reveal: the names
   // are already everybody's own, so there is nothing for the bar to cover and
   // saying "they'll be uncovered when sign-ups close" would be a promise about

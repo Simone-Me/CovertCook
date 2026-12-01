@@ -2,7 +2,7 @@
 
 Everything in `public/` is copied into `dist/` and then precached by the
 service worker, so a full-size original left there ships to every phone that
-installs the PWA — `DESIGN.md` §4 is explicit that four high-resolution
+installs the PWA — `docs/DESIGN.md` is explicit that four high-resolution
 pictures outweigh the rest of the app on their own.
 
 These are the masters. The versions the app actually loads live in `public/`:

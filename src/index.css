@@ -1,6 +1,6 @@
 /* Split deliberately rather than left to grow by accretion — see
- * PRESENTATION.md, "Styling". Hand-rolled on purpose: no framework, in
- * keeping with the simple-by-default principle in README.md.
+ * docs/DESIGN.md. Hand-rolled on purpose: no framework, in
+ * keeping with the simple-by-default principle in docs/PRODUCT.md.
  *
  * Order matters. Tokens first so everything below can reference them, base
  * next for the reset and the common vocabulary, table last so the round

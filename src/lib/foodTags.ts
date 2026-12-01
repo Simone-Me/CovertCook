@@ -1,7 +1,7 @@
 /**
  * The food a person cannot eat, as codes rather than as words.
  *
- * WHY CODES. `README.md` records the simplification this replaces: allergy
+ * WHY CODES. docs/PRODUCT.md records the simplification this replaces: allergy
  * matching was **exact-string**, so a French player writing *céleri* and an
  * English one writing *celery* were two different allergens, and a dish
  * declared safe for one was never checked against the other. A picture grid

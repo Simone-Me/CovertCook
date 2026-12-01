@@ -16,7 +16,7 @@ import {
 // Shared by the Brief editor (Sender <-> Cook) and Cook view (Cook <->
 // Sender) pages, and by Results (both threads, now unmasked) — one
 // pairing_id is always exactly one conversation. Canned-template-only by
-// design (README §"Anonymity is layered"): no free text, so writing style
+// design (docs/PRODUCT.md, "Anonymity"): no free text, so writing style
 // can't out someone before the reveal.
 export function ChatThread({ pairingId, roundId }: { pairingId: string; roundId?: string }) {
   const { t } = useTranslation()

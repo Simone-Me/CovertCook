@@ -25,7 +25,7 @@ import {
 // this app is actually set in, and because a shelf is a better shape for a
 // short cheerful line than a card is.
 //
-// The phrases are canned by default (README §"Anonymity is layered"): no free
+// The phrases are canned by default (docs/PRODUCT.md, "Anonymity"): no free
 // text, so writing style can't out anyone before the reveal. A host can switch
 // free text on for one dinner (0112); the pin stays, and a line can be typed
 // under it. The vulgarity check warns while typing and refuses on send, and

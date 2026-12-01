@@ -328,7 +328,7 @@ const COPY_EXTRA: Record<AuthEmailAction, Record<'it' | 'es', ActionCopy>> = {
   email_change_new: { it: CHANGE_IT, es: CHANGE_ES },
 }
 
-// CovertCook's palette (DESIGN.md §1), as literals because email has no
+// CovertCook's palette (docs/DESIGN.md), as literals because email has no
 // custom properties.
 const LINO = '#FFFCF6'
 const BUSTA = '#F6EEDD'

@@ -113,7 +113,7 @@ function AppRoutes() {
         <Route path="/legal/terms" element={<LegalPage page="terms" />} />
         <Route path="/legal/privacy" element={<LegalPage page="privacy" />} />
         {/* Required by both stores the day free-text chat ships, and published
-            before it rather than after (DISTRIBUTION §1). */}
+            before it rather than after (docs/STORE.md). */}
         <Route path="/legal/moderation" element={<LegalPage page="moderation" />} />
         {/* Outside the guard on purpose: the whole point is that somebody who
             cannot sign in — or has not installed the app — can still read how
