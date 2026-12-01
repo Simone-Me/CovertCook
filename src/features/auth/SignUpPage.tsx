@@ -187,7 +187,7 @@ export function SignUpPage() {
     set(list.includes(code) ? list.filter((c) => c !== code) : [...list, code])
   }
 
-  // Every allergen the grid records is severe (ROADMAP §8): a two-way switch
+  // Every allergen the grid records is severe (docs/ROADMAP.md): a two-way switch
   // invites the under-reading it is supposed to capture, because nobody wants
   // to be the person marking themselves serious.
   function buildEntries(): DietaryEntryInput[] {

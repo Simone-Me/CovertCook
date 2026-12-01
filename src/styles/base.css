@@ -1380,3 +1380,73 @@ button.home-slides__dot.is-on {
   gap: 10px;
   align-items: center;
 }
+
+/* ---------------------------------------------------------------------------
+ * The front door on a computer. The app is a 480px column everywhere else;
+ * this one page lets go of it, so the cloth runs the whole width and the
+ * papers are laid out side by side instead of looking like a phone left in
+ * the middle of the screen.
+ * ------------------------------------------------------------------------- */
+@media (min-width: 900px) {
+  #root:has(.home) {
+    max-width: none;
+  }
+
+  #root:has(.home) .app-header {
+    padding-inline: max(16px, calc((100% - 1080px) / 2));
+  }
+
+  .home {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 1080px;
+    width: 100%;
+    gap: 18px;
+  }
+
+  /* Hero, slides and "how it works" take the whole row; the four papers
+     after them sit two by two. */
+  .home > :nth-child(-n + 3) {
+    grid-column: 1 / -1;
+  }
+
+  .home-hero {
+    align-items: center;
+    text-align: center;
+    padding: 28px 40px;
+  }
+
+  .home-hero > .row {
+    align-self: stretch;
+  }
+
+  .home-hero h1 {
+    font-size: 40px;
+    max-width: 22ch;
+  }
+
+  .home-hero__lead {
+    max-width: 62ch;
+  }
+
+  .home-slides__slide {
+    flex-basis: 240px;
+    scroll-snap-align: start;
+  }
+
+  .home-slides__track {
+    scroll-padding-inline: 14px;
+  }
+
+  .home-slides__dots {
+    display: none;
+  }
+
+  .home-steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .home-steps__step {
+    flex-direction: column;
+  }
+}

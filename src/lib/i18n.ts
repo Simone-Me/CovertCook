@@ -11,7 +11,7 @@ import LanguageDetector from 'i18next-browser-languagedetector'
 // database-backed ones have their own story — assign_secret_name falls
 // back across locales itself, while get_message_templates does not, which
 // is why adding a third language needs more than a third JSON file. See
-// PRESENTATION.md, "Internationalisation".
+// CLAUDE.md, "Interface".
 export const SUPPORTED_LOCALES = ['en', 'fr', 'it', 'es'] as const
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
 

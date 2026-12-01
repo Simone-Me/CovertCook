@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Fold } from '../../components/Fold'
 import {
+  BACKDROPS,
   countdownHidden,
+  getBackdrop,
+  setBackdrop,
   getTextStep,
   setCountdownHidden,
   setTextStep,
@@ -19,6 +22,7 @@ export function DisplayPrefs() {
   const [step, setStep] = useState(getTextStep)
   const [hidden, setHidden] = useState(countdownHidden)
   const current = sizeName(step)
+  const [backdrop, setChosen] = useState(getBackdrop)
 
   return (
     <Fold title={t('display.title')} aside={t(`display.size.${current}`)}>
@@ -58,6 +62,27 @@ export function DisplayPrefs() {
             <span key={i} className={i === step ? 'is-on' : undefined} />
           ))}
         </div>
+
+        <span id="backdrop-label">{t('display.backdrop.title')}</span>
+        <div className="backdrops" role="radiogroup" aria-labelledby="backdrop-label">
+          {BACKDROPS.map((b) => (
+            <button
+              key={b}
+              type="button"
+              role="radio"
+              aria-checked={backdrop === b}
+              className={`backdrops__pick${backdrop === b ? ' is-on' : ''}`}
+              onClick={() => {
+                setChosen(b)
+                setBackdrop(b)
+              }}
+            >
+              <span className={`backdrops__swatch is-${b}`} aria-hidden="true" />
+              {t(`display.backdrop.${b}`)}
+            </button>
+          ))}
+        </div>
+        <p className="muted" style={{ margin: 0 }}>{t('display.backdrop.hint')}</p>
 
         <label className="row">
           <input

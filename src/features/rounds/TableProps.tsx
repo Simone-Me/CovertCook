@@ -18,10 +18,10 @@ import type { RoundStatus } from '../../lib/rpc'
 // and half empty, the glass has moved and left its ring, the cutlery is no
 // longer parallel; at the end the plates are stacked with the cutlery thrown
 // on top. You can tell the phase without reading anything, which is the
-// whole point (DESIGN.md §3) — the progress bar becomes a confirmation
+// whole point (docs/DESIGN.md) — the progress bar becomes a confirmation
 // rather than the only source.
 //
-// The three rules the real renders must follow are in DESIGN.md §4: one
+// The three rules the real renders must follow are in docs/DESIGN.md: one
 // camera angle for every object, one light source, and the shadow baked into
 // the file rather than added in CSS (a CSS shadow follows the bounding box,
 // not the silhouette, and reads as fake immediately).

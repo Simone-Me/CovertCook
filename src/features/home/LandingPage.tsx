@@ -49,6 +49,9 @@ function Slides() {
   const { t } = useTranslation()
   const track = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState(0)
+  // Where the strip really is: on a wide screen several slides show at once,
+  // so the arrows stop at the ends of the scroll, not at the last number.
+  const [edge, setEdge] = useState({ start: true, end: false })
 
   // The dots follow the swipe rather than drive it: the track is an ordinary
   // scroll container with snap points, so a finger, a wheel and the keyboard
@@ -59,10 +62,20 @@ function Slides() {
     const onScroll = () => {
       const w = el.firstElementChild?.getBoundingClientRect().width ?? 1
       setAt(Math.round(el.scrollLeft / (w + 12)))
+      setEdge({
+        start: el.scrollLeft <= 2,
+        end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2,
+      })
     }
     el.addEventListener('scroll', onScroll, { passive: true })
     return () => el.removeEventListener('scroll', onScroll)
   }, [])
+
+  function step(direction: 1 | -1) {
+    const el = track.current
+    const w = el?.firstElementChild?.getBoundingClientRect().width
+    if (el && w) el.scrollBy({ left: direction * (w + 12), behavior: 'smooth' })
+  }
 
   function go(i: number) {
     const el = track.current
@@ -92,8 +105,8 @@ function Slides() {
         <button
           type="button"
           className="secondary home-slides__arrow"
-          onClick={() => go(at - 1)}
-          disabled={at === 0}
+          onClick={() => step(-1)}
+          disabled={edge.start}
           aria-label={t('home.prev')}
         >
           ‹
@@ -114,8 +127,8 @@ function Slides() {
         <button
           type="button"
           className="secondary home-slides__arrow"
-          onClick={() => go(at + 1)}
-          disabled={at >= SLIDES.length - 1}
+          onClick={() => step(1)}
+          disabled={edge.end}
           aria-label={t('home.next')}
         >
           ›

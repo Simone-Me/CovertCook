@@ -10,7 +10,7 @@ const YEAR = new Date().getFullYear()
  * shipped app owes its users — who made it, terms, privacy, a way to get in
  * touch. Those pages do not exist yet, and rather than link to nothing the
  * ones that are missing say so: a dead link is worse than an honest gap, and
- * the moment money changes hands (ROADMAP §2) they stop being optional.
+ * the moment money changes hands (docs/ROADMAP.md) they stop being optional.
  *
  * The second is attribution. The favicon is Flaticon's, and their licence asks
  * for credit wherever it appears. That is not a formality to bury — it is the

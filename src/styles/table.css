@@ -86,7 +86,7 @@
 
 /* Waiting on something, not broken: dimmed, and it says what it's waiting
  * for. A drawer that will NEVER open in this round is not rendered at all
- * — see PRESENTATION.md, "dimmed means not yet, never not at all". */
+ * — see docs/DESIGN.md: "dimmed means not yet, never not at all". */
 .env:disabled {
   opacity: 0.5;
   cursor: default;
@@ -4895,4 +4895,141 @@ button.smenu__addrow {
   align-self: flex-start;
   padding: 6px 12px;
   font-size: 14px;
+}
+
+/* ---------------------------------------------------------------------------
+ * What the app lies on, on a computer. Chosen in the profile (lib/prefs.ts)
+ * and set as data-backdrop on <html>:
+ *   grass  a picnic: a cloth spread on the lawn (default)
+ *   wood   the same cloth on a big wooden table
+ *   cloth  one big tablecloth over the whole window
+ *   none   the plain column, as on a phone
+ * The ground is the body's; the cloth is a layer fixed to the window, so it
+ * stays put while the page scrolls. A dinner's page paints its own layer from
+ * its theme tokens, which comes later and covers the default one. Phones are
+ * untouched.
+ * ------------------------------------------------------------------------- */
+@media (min-width: 900px) {
+  html[data-backdrop='grass'] body {
+    background: #44782a url('/backgrounds/grass.svg') repeat fixed;
+  }
+
+  html[data-backdrop='wood'] body {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 178px, rgba(40, 20, 8, 0.55) 178px 181px) fixed,
+      repeating-linear-gradient(90deg, rgba(255, 220, 170, 0.07) 0 7px, transparent 7px 23px) fixed,
+      repeating-linear-gradient(90deg, #8a5a34 0 181px, #7d4f2d 181px 362px, #93633b 362px 543px) fixed;
+  }
+
+  html:is([data-backdrop='grass'], [data-backdrop='wood'], [data-backdrop='cloth']) main.cloth,
+  html:is([data-backdrop='grass'], [data-backdrop='wood'], [data-backdrop='cloth']) .table-scene.cloth {
+    background: none;
+    /* Room all round, so the props are shown whole rather than cut off. */
+    overflow: visible;
+  }
+
+  html:is([data-backdrop='grass'], [data-backdrop='wood'], [data-backdrop='cloth']) main.cloth::before,
+  html:is([data-backdrop='grass'], [data-backdrop='wood'], [data-backdrop='cloth']) .table-scene.cloth::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--cloth-ground);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        var(--cloth-check) 0 var(--cloth-square),
+        transparent var(--cloth-square) calc(var(--cloth-square) * 2)
+      ),
+      repeating-linear-gradient(
+        90deg,
+        var(--cloth-check) 0 var(--cloth-square),
+        transparent var(--cloth-square) calc(var(--cloth-square) * 2)
+      );
+  }
+
+  /* A cloth with edges: spread in the middle, a little askew, with a hem and
+     the shadow it throws on whatever it lies on. */
+  html:is([data-backdrop='grass'], [data-backdrop='wood']) main.cloth::before,
+  html:is([data-backdrop='grass'], [data-backdrop='wood']) .table-scene.cloth::before {
+    inset: 22px auto 22px 50%;
+    width: min(760px, 90vw);
+    transform: translateX(-50%) rotate(-1.2deg);
+    border-radius: 6px 10px 8px 12px;
+    outline: 2px dashed rgba(255, 255, 255, 0.75);
+    outline-offset: -9px;
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.35),
+      0 14px 34px rgba(0, 0, 0, 0.4);
+  }
+
+  /* The front door is wider than the app, and so is its cloth. */
+  html:is([data-backdrop='grass'], [data-backdrop='wood']) #root:has(.home) main.cloth::before {
+    width: min(1180px, 97vw);
+  }
+
+  /* Carnival is confetti rather than checks (see .theme-carnival.cloth). */
+  html:is([data-backdrop='grass'], [data-backdrop='wood'], [data-backdrop='cloth'])
+    .theme-carnival.table-scene.cloth::before {
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(198, 32, 44, 0.5) 0 3px, transparent 3px),
+      radial-gradient(circle at 70% 15%, rgba(240, 170, 30, 0.55) 0 3px, transparent 3px),
+      radial-gradient(circle at 45% 75%, rgba(40, 120, 190, 0.45) 0 3px, transparent 3px),
+      radial-gradient(circle at 88% 62%, rgba(90, 160, 80, 0.45) 0 3px, transparent 3px);
+    background-size: 76px 76px;
+  }
+
+  /* Header and footer reach the edges of the window. The shadow paints the
+     sides and the clip keeps it to their own height. */
+  html:is([data-backdrop='grass'], [data-backdrop='wood'], [data-backdrop='cloth']) header.app-header,
+  html:is([data-backdrop='grass'], [data-backdrop='wood'], [data-backdrop='cloth']) .app-foot {
+    background: var(--bg);
+    box-shadow: 0 0 0 100vmax var(--bg);
+    clip-path: inset(0 -100vmax);
+  }
+}
+
+/* The four choices in the profile, each with a patch of what it looks like. */
+.backdrops {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+button.backdrops__pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  font-size: 14px;
+  text-align: left;
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+button.backdrops__pick.is-on {
+  border: 2px solid var(--accent);
+  font-weight: 700;
+}
+
+.backdrops__swatch {
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.backdrops__swatch.is-grass {
+  background: #44782a url('/backgrounds/grass.svg') center / 90px;
+}
+
+.backdrops__swatch.is-wood {
+  background: repeating-linear-gradient(90deg, #8a5a34 0 9px, #6d4326 9px 10px);
+}
+
+.backdrops__swatch.is-cloth {
+  background: conic-gradient(#dd8f94 25%, #fffcf6 0 50%, #c6202c 0 75%, #dd8f94 0) 0 0 / 10px 10px;
 }
