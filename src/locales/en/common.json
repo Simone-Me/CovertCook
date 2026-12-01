@@ -339,7 +339,9 @@
       "signup": "Sign-up",
       "assign": "Roles",
       "recipe": "Recipe",
-      "vote": "Menu"
+      "vote": "Menu",
+      "menu": "Menu",
+      "dinner": "Dinner"
     },
     "drawers": {
       "chefs": "Chefs",
@@ -1036,8 +1038,16 @@
       "OPENER_HAS_NO_PARENT": "That phrase starts something; it does not answer anything.",
       "PHRASE_NEEDS_VALUE": "That phrase has a blank in it. Fill it in.",
       "PHRASE_TAKES_NO_VALUE": "That phrase has no blank to fill.",
-      "VALUE_TOO_LONG": "That is too long for a fridge door."
-    }
+      "VALUE_TOO_LONG": "That is too long for a fridge door.",
+      "FREE_TEXT_OFF": "Free text is off for this dinner.",
+      "EMPTY_MESSAGE": "The message is empty.",
+      "MESSAGE_TOO_LONG": "280 characters at most."
+    },
+    "delete": "Delete (Executive Chef)",
+    "openFull": "Full screen",
+    "closeFull": "Close full screen",
+    "freePlaceholder": "Write to the table…",
+    "freeReplyPlaceholder": "Reply…"
   },
   "pro": {
     "badge": "Crème",
@@ -1311,7 +1321,8 @@
     },
     "help": "Help & contact",
     "designBy": "Design by",
-    "faviconBy": "Favicon:"
+    "faviconBy": "Favicon:",
+    "about": "What is CovertCook"
   },
   "display": {
     "title": "Display",
@@ -2167,5 +2178,200 @@
       "backToAuto": "Back to auto"
     }
   },
-  "wip": "In development"
+  "wip": "In development",
+  "home": {
+    "title": "You cook what somebody else chose for you.",
+    "lead": "A dinner among friends: each of you secretly writes the recipe someone else has to cook. You don't know who chose yours. You find out at the table.",
+    "start": "Create an account",
+    "toMyDinners": "Go to my dinners",
+    "free": "Free, no ads. On your phone or in the browser.",
+    "slidesLabel": "What the app looks like",
+    "prev": "Previous picture",
+    "next": "Next picture",
+    "slides": [
+      "A tutorial walks you through your first dinner",
+      "The dinner page: everything in envelopes on the table",
+      "The recipe you have to cook, written by someone else",
+      "Ask whoever wrote it a question, without knowing who they are",
+      "After dinner, the dishes are voted on",
+      "The ranking and the reveal: who wrote for whom",
+      "The recipe book: the evening's recipes stay yours"
+    ],
+    "howTitle": "How it works",
+    "steps": {
+      "invite": {
+        "title": "Invite your friends",
+        "body": "Create the dinner and share a code or an invitation. Set the date now or decide it together."
+      },
+      "write": {
+        "title": "Write a recipe for someone else",
+        "body": "A roulette secretly assigns you a guest: you choose what they have to cook."
+      },
+      "cook": {
+        "title": "Cook the one you receive",
+        "body": "You get a recipe written by someone you don't know. You can ask them questions anonymously."
+      },
+      "reveal": {
+        "title": "Buffet, vote, reveal",
+        "body": "Everything is eaten together, the dishes are voted on, and you find out who wrote for whom."
+      }
+    },
+    "kinds": "Rather cook together? With the shared menu you vote on the recipes and everyone picks the ingredients they'll bring.",
+    "tutorialTitle": "Try it without an account",
+    "tutorialBody": "A pretend dinner, in two minutes, with a chef guiding you step by step. Nothing is saved.",
+    "tutorialCta": "Open the tutorial",
+    "faqTitle": "Frequently asked questions",
+    "allQuestions": "All the questions",
+    "contactTitle": "Ideas, bugs and contact",
+    "contactBody": "Every message is read by a person. An idea, a bug, a question: write to us.",
+    "idea": "Suggest an idea",
+    "ideaSubject": "An idea for CovertCook",
+    "bug": "Report a bug or an error",
+    "bugSubject": "Bug in CovertCook",
+    "tip": "Buy us a pizza",
+    "installTitle": "Install it on your phone",
+    "installBody": "On Android it is coming to Google Play soon. Meanwhile, open this page on your phone and choose \"Add to Home screen\": it works like an app, notifications included."
+  },
+  "evening": {
+    "group": "The evening",
+    "tooLate": "This can't change any more: the dinner is under way.",
+    "kind": {
+      "title": "Kind of dinner",
+      "label": "The secret game, or a menu decided together.",
+      "SECRET": "Secret dinner",
+      "SECRETHint": "Each of you secretly writes the recipe someone else has to cook.",
+      "SHARED_MENU": "Shared menu",
+      "SHARED_MENUHint": "Propose and vote on recipes together, then everyone picks the ingredients they'll bring. No roulette, no vote on the dishes."
+    },
+    "date": {
+      "title": "Date",
+      "label": "You set it, or the table decides.",
+      "FIXED": "I'll set it",
+      "FIXEDHint": "You type it in the dinner's info, whenever you like.",
+      "POLL": "Decide it together",
+      "POLLHint": "Everyone colours the days they can make; the app counts and you confirm the best one.",
+      "closeLabel": "Answers close:",
+      "closeALL": "When everyone has answered",
+      "closeDEADLINE": "At a date and time"
+    },
+    "messages": {
+      "title": "Messages on the fridge",
+      "label": "Ready-made phrases only, or free text too.",
+      "PHRASES": "Phrases only",
+      "PHRASESHint": "Nobody can give themselves away by how they write.",
+      "FREE": "Free text too",
+      "FREEHint": "Anyone can write what they like. Swear words are flagged and you can delete any message."
+    }
+  },
+  "datePoll": {
+    "drawer": "When?",
+    "drawerMeta": "Mark the days you can make",
+    "how": "Tap a day: the first tap makes it all day, then morning, afternoon, evening, and free again. Or pick a colour below and every tap paints that one.",
+    "answered": "{{count}} of {{total}} have answered",
+    "closesAt": "answers until {{when}}",
+    "closed": "answers closed",
+    "closesWhenAll": "closes when everyone has answered",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "parts": {
+      "1": "Morning",
+      "2": "Afternoon",
+      "4": "Evening",
+      "7": "All day"
+    },
+    "initials": {
+      "1": "M",
+      "2": "A",
+      "4": "E"
+    },
+    "people": "{{count}} people",
+    "people_one": "1 person",
+    "people_other": "{{count}} people",
+    "whenThatDay": "When can you make it that day?",
+    "notThisDay": "Can't make it",
+    "showNames": "Show names",
+    "hideNames": "Hide names",
+    "best": "Best moments so far",
+    "readyBest": "Ready: the best moments",
+    "everybody": "— everyone!",
+    "choose": "Pick this",
+    "confirm": "Confirm the date",
+    "time": "Time",
+    "hostNote": "Confirming sets the dinner's date and tells anyone who can't make it.",
+    "chosen": "Date chosen: {{day}}, {{part}}",
+    "reopen": "Reopen",
+    "mustConfirm": "Confirm the date in the \"When?\" envelope first.",
+    "settingsNote": "The table decides the date: it fills in by itself when you confirm it in the \"When?\" envelope.",
+    "notice": {
+      "title": "The dinner is set for {{day}} ({{part}}), and you said you couldn't make it.",
+      "body": "If you can't come, you can leave the dinner. If you can make it after all, say so and this notice goes away.",
+      "comeAnyway": "I'll be there anyway",
+      "leave": "Leave the dinner"
+    },
+    "errors": {
+      "DATE_POLL_OFF": "This dinner's date isn't decided together.",
+      "DATE_ALREADY_CHOSEN": "The date has already been confirmed.",
+      "DATE_POLL_TOO_LATE": "Too late to change the date: the dinner is under way.",
+      "DATE_POLL_DEADLINE_PAST": "That deadline has already passed.",
+      "DATE_IN_PAST": "That day is already over.",
+      "DATE_TOO_FAR": "Too far ahead.",
+      "KIND_TOO_LATE": "The kind of dinner can't change any more."
+    },
+    "brush": "Colour to paint",
+    "cycleHint": "Each tap moves on: all day → morning → afternoon → evening → nothing.",
+    "brushHint": "Every tap marks \"{{part}}\". Tap the colour again to go back to cycling."
+  },
+  "sharedMenu": {
+    "drawer": "Shared menu",
+    "drawerMeta": "Recipes, votes and who brings what",
+    "you": "you",
+    "by": "proposed by {{name}}",
+    "iBring": "I'm bringing:",
+    "onTheMenu": "On the menu",
+    "noneChosen": "The menu isn't decided yet: vote on the proposals below. Once the Executive Chef sets it, you can say what you'll bring.",
+    "noneChosenHost": "No recipe chosen yet. Look at the votes and press \"Put it on the menu\" on the ones to cook.",
+    "stillNeeded": "{{count}} ingredients still needed: tick the ones you'll bring.",
+    "proposals": "Proposals",
+    "noProposals": "No proposals yet.",
+    "proposeRecipe": "Propose a recipe",
+    "recipeTitle": "Recipe name",
+    "recipeNotes": "Notes (optional)",
+    "recipeIngredients": "Ingredients",
+    "ingredientsPlaceholder": "One per line, or separated by commas",
+    "propose": "Propose",
+    "choose": "Put it on the menu",
+    "unchoose": "Take off the menu",
+    "delete": "Delete",
+    "addIngredient": "Add an ingredient",
+    "removeIngredient": "Remove the ingredient",
+    "extras": "I'm also bringing…",
+    "extrasHint": "Drinks, bread, a snack: whatever you bring besides the ingredients.",
+    "extraPlaceholder": "E.g. two bottles of wine",
+    "add": "Add",
+    "startDinner": "Dinner's on!",
+    "tooFew": "At least 2 people are needed at the table.",
+    "errors": {
+      "ALREADY_CLAIMED": "Someone else is already bringing it.",
+      "NOT_ON_THE_MENU": "The recipe has to be on the menu first.",
+      "NOT_YOURS": "That isn't yours.",
+      "ALREADY_CHOSEN": "It's on the menu: only the Executive Chef can take it off.",
+      "MENU_CLOSED": "The menu is closed.",
+      "TOO_MANY_PROPOSALS": "Too many proposals.",
+      "TOO_MANY_INGREDIENTS": "Too many ingredients.",
+      "TOO_MANY_EXTRAS": "You've already added plenty.",
+      "NOTE_TOO_LONG": "Note too long (80 characters at most).",
+      "EMPTY_INGREDIENT": "Write the ingredient.",
+      "MENU_ALREADY_SET": "The menu is already set: now it's only about who brings what.",
+      "MENU_NOT_SET": "The Executive Chef has to set the menu first."
+    },
+    "addedByOthers": "Added by the table",
+    "addedBy": "added by {{name}}",
+    "suggestIngredient": "Add to the recipe",
+    "notePlaceholder": "A note: 200 g, wholemeal flour…",
+    "addedByYou": "added by you",
+    "otherProposals": "Other proposals (only you see them)",
+    "howItGoes": "Propose and vote. Once the Executive Chef sets the menu, proposals close and everyone says what they'll bring.",
+    "ingredientN": "Ingredient {{n}}",
+    "anotherIngredient": "Another ingredient"
+  }
 }

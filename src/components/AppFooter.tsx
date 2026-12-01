@@ -30,6 +30,7 @@ export function AppFooter() {
         <span>
           © {YEAR} CovertCook <span className="app-foot__version">{__APP_VERSION__}</span>
         </span>
+        <Link to="/about">{t('legal.about')}</Link>
         <Link to="/help">{t('legal.help')}</Link>
         <Link to="/legal/terms">{t('legal.terms')}</Link>
         <Link to="/legal/privacy">{t('legal.privacy')}</Link>

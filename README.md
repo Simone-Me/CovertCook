@@ -817,6 +817,32 @@ names, migration numbers, bugs found and fixed) see
   a sealed envelope laid on the cloth. The Executive Chef's actions all go
   through one panel — the pass — which shows only what's up right now and
   opens itself when the round is blocked on them.
+- **A front door on the web** (`/`, and always at `/about`): somebody who is
+  not signed in sees what the app is — the store screenshots as slides, how it
+  works in four steps, a tutorial that needs no account (`/tutorial` is public),
+  the first questions from `/help`, and where to send an idea or a bug. The
+  installed app (TWA/PWA, `display-mode: standalone`) skips it and opens on
+  the sign-in or straight on your dinners.
+- **The evening, three ways** (`0112`–`0114`), chosen in the creation form
+  under "The evening" and changeable in settings until the roulette:
+  - *Kind of dinner*: the secret chain, or a **shared menu** — recipes
+    proposed and voted on together, the Executive Chef keeps one or more,
+    anybody can add an ingredient (shown apart from the recipe as proposed);
+    once the host sets the menu, proposals and votes close and the table only
+    says what it brings —
+    each ingredient is claimed by whoever brings it with an optional note
+    ("200 g", "wholemeal"), and anybody adds drinks or snacks. No roulette, no vote on the dishes (LOCKED → DINNER → RESULTS).
+  - *Date*: typed by the host, or **decided by the table** — a small calendar
+    where each tap on a day moves it along whole day → morning → afternoon →
+    evening → free, or, with a colour picked in the legend, paints that colour;
+    counts per day, the best moments ranked, names behind
+    an eye. The host confirms one; until then the roulette (or the shared
+    dinner) cannot start. Whoever had not marked the chosen moment is asked to
+    leave or say they'll come anyway.
+  - *Fridge*: phrases only, or **free text too** (280 characters, the same
+    10-in-30-minutes ceiling). The vulgarity check warns while typing and
+    refuses on send; the Executive Chef can delete any line. The fridge also
+    opens full screen.
 - **Help, contact and account deletion** live at a public `/help`, reachable
   without an account and without the app — which is what a store asks for and
   what somebody locked out of their own account needs. It explains the in-app

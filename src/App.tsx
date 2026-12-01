@@ -10,6 +10,7 @@ import { AppFooter } from './components/AppFooter'
 import { SignInPage } from './features/auth/SignInPage'
 import { MyRoundsPage } from './features/rounds/MyRoundsPage'
 import { PRO_VISIBLE } from './lib/proVisible'
+import { isStandalone } from './lib/push'
 
 // Every page but the two a visit starts on (sign-in and the list of dinners)
 // is its own file, fetched the first time somebody goes there. In one bundle
@@ -48,6 +49,7 @@ const ProPage = page(() => import('./features/pro/ProPage'), 'ProPage')
 const SupportPage = page(() => import('./features/support/SupportPage'), 'SupportPage')
 const ReportBugPage = page(() => import('./features/support/ReportBugPage'), 'ReportBugPage')
 const AdminWeekPage = page(() => import('./features/admin/AdminWeekPage'), 'AdminWeekPage')
+const LandingPage = page(() => import('./features/home/LandingPage'), 'LandingPage')
 const TutorialPage = page(() => import('./features/tutorial/TutorialPage'), 'TutorialPage')
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -76,6 +78,22 @@ function RequireAuth({ children }: { children: ReactNode }) {
   if (!profile) return null
 
   return <>{children}</>
+}
+
+/**
+ * "/" means two things. Signed in, it is your dinners, everywhere. Signed out,
+ * the web shows the front door (features/home) and the installed app goes
+ * straight to the sign-in: somebody who installed it already knows what it is.
+ */
+function Home() {
+  const { session, loading, recovering } = useAuth()
+  if (loading) return null
+  if (!session && !recovering && !isStandalone()) return <LandingPage />
+  return (
+    <RequireAuth>
+      <MyRoundsPage />
+    </RequireAuth>
+  )
 }
 
 function AppRoutes() {
@@ -120,23 +138,14 @@ function AppRoutes() {
           }
         />
         <Route path="/reset" element={<ResetPasswordPage />} />
-        <Route
-          path="/"
-          element={
-            <RequireAuth>
-              <MyRoundsPage />
-            </RequireAuth>
-          }
-        />
-        {/* A dinner with nobody else at it, and nothing sent to the server. */}
-        <Route
-          path="/tutorial"
-          element={
-            <RequireAuth>
-              <TutorialPage />
-            </RequireAuth>
-          }
-        />
+        <Route path="/" element={<Home />} />
+        {/* The front door, reachable on purpose too — from the footer, and
+            from the installed app, which never opens on it by itself. */}
+        <Route path="/about" element={<LandingPage />} />
+        {/* A dinner with nobody else at it, and nothing sent to the server —
+            which is why it needs no account: it is what the front door offers
+            somebody deciding whether to make one. */}
+        <Route path="/tutorial" element={<TutorialPage />} />
         <Route
           path="/profile"
           element={

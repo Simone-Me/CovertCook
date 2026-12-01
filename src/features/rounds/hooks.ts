@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import type {
+  DinnerKind,
   MenuVisibility,
   NameTheme,
   RoundAccess,
@@ -38,6 +39,17 @@ export interface RoundRow {
   // ever needed "does voting happen at all", so it still reads this.
   voting_enabled: boolean
   slot_mode: SlotMode
+  /** Free text on the fridge as well as phrases (0112). */
+  free_messages: boolean
+  /** The date is decided by the table (0113). */
+  date_poll: boolean
+  date_poll_closes_at: string | null
+  /** YYYY-MM-DD, once the host has confirmed a day from the poll. */
+  date_chosen_day: string | null
+  /** 1 morning, 2 afternoon, 4 evening, 7 whole day. */
+  date_chosen_part: number | null
+  /** SECRET (the chain game) or SHARED_MENU (cooked together, 0114). */
+  dinner_kind: DinnerKind
   // Which pseudonym set this dinner draws from (0038). Fixed at creation:
   // renaming people mid-game would orphan every message addressed to them.
   name_theme: NameTheme
@@ -82,7 +94,7 @@ export interface RoundRow {
 }
 
 const ROUND_COLUMNS =
-  'id,name,status,access,anonymity,join_code,accent_color,accent_emoji,host_id,dinner_at,timezone,location,city,notes,voting_mode,voting_enabled,voting_closes_at,results_published_at,slot_mode,name_theme,table_theme,is_pro,recipes_per_brief,pro_until,manual_voters,requires_approval,max_players,finished_at,cost_mode,budget_per_head,currency,photographer_profile_id,menu_visibility,guests_allowed'
+  'id,name,status,access,anonymity,join_code,accent_color,accent_emoji,host_id,dinner_at,timezone,location,city,notes,voting_mode,voting_enabled,voting_closes_at,results_published_at,slot_mode,name_theme,table_theme,is_pro,recipes_per_brief,pro_until,manual_voters,requires_approval,max_players,finished_at,cost_mode,budget_per_head,currency,photographer_profile_id,menu_visibility,guests_allowed,free_messages,date_poll,date_poll_closes_at,date_chosen_day,date_chosen_part,dinner_kind'
 
 // A round nobody is playing any more: cancelled, or finished and archived.
 // Kept out of the main list rather than deleted — several people's writing

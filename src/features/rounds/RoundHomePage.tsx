@@ -31,6 +31,8 @@ import { InfoCorner } from '../../components/InfoCorner'
 import { VoteCountdown } from '../vote/VoteCountdown'
 import { DietaryPanelGrid } from './DietaryPanelGrid'
 import { CostsPanel } from './CostsPanel'
+import { ChosenDateNotice, DatePollPanel } from './DatePollPanel'
+import { SharedMenuPanel } from './SharedMenuPanel'
 import {
   accessAdmitsCode,
   accessAdmitsInvites,
@@ -70,7 +72,7 @@ import {
   type VotingMode,
 } from '../../lib/rpc'
 
-type OpenDrawer = 'chefs' | 'allergies' | 'info' | 'costs' | 'menu' | null
+type OpenDrawer = 'chefs' | 'allergies' | 'info' | 'costs' | 'menu' | 'when' | 'sharedMenu' | null
 
 // The same order the creation form asks in, so a host meets the four choices
 // laid out the way they first met them.
@@ -304,7 +306,14 @@ export function RoundHomePage() {
   const pendingById = new Map((pendingMembers ?? []).map((p) => [p.member_id, p]))
   const phaseIdx = ROUND_PHASE_ORDER.indexOf(round.status)
   const assigned = phaseIdx >= ROUND_PHASE_ORDER.indexOf('ASSIGNED')
-  const nextPhase = nextPhaseFor(round.status, round.voting_enabled)
+  // A menu cooked together has no roulette (0114): LOCKED goes straight to
+  // the dinner, and the server agrees.
+  const shared = round.dinner_kind === 'SHARED_MENU'
+  const plainNext = nextPhaseFor(round.status, round.voting_enabled)
+  const nextPhase = shared && plainNext === 'ASSIGNED' ? 'DINNER' : plainNext
+  // The date the table is still deciding holds back the roulette (or, shared,
+  // the dinner): the chain is built from who is coming (0113).
+  const dateOpen = round.date_poll && !round.date_chosen_day
   const shareLink = `${import.meta.env.VITE_APP_BASE_URL}/join?code=${round.join_code}`
   const activeMembers = members?.filter((m) => m.status === 'ACTIVE') ?? []
   const activeApprovedCount = activeMembers.filter((m) => m.approved).length
@@ -380,13 +389,15 @@ export function RoundHomePage() {
         : 'blank'
 
   const nextBlockedReason =
-    round.status === 'LOCKED' && nextPhase === 'ASSIGNED' && !hasAssignment
-      ? t('rounds.assignment.needed')
-      : null
+    dateOpen && nextPhase === (shared ? 'DINNER' : 'ASSIGNED')
+      ? t('datePoll.mustConfirm')
+      : round.status === 'LOCKED' && nextPhase === 'ASSIGNED' && !hasAssignment
+        ? t('rounds.assignment.needed')
+        : null
 
   // One reason per envelope for why it can't be opened yet, so a dimmed
   // drawer explains itself instead of just being unavailable.
-  const waitBrief = !assigned ? t('rounds.waiting.assignment') : undefined
+  const waitBrief = !assigned && !shared ? t('rounds.waiting.assignment') : undefined
   // A recipe now lands the moment its author submits it (0035), so the drawer
   // opens as soon as the roulette has run. Waiting for BRIEFS_CLOSED here was
   // the last place still holding recipes back a whole phase — the server had
@@ -435,7 +446,8 @@ export function RoundHomePage() {
   const passWaiting =
     isHost &&
     ((round.status === 'OPEN' && activeApprovedCount < 3) ||
-      (round.status === 'LOCKED' && !hasAssignment) ||
+      (round.status === 'LOCKED' && !hasAssignment && !shared) ||
+      (dateOpen && ['DRAFT', 'OPEN', 'LOCKED'].includes(round.status)) ||
       round.status === 'DINNER' ||
       (resultsOpen && !resultsShared))
 
@@ -454,7 +466,11 @@ export function RoundHomePage() {
       const raw = err instanceof Error ? err.message : ''
       const slots = raw.match(/slot count \((\d+)\) must equal active player count \((\d+)\)/)
       setAdvanceError(
-        raw.includes('need at least 3')
+        raw.includes('DATE_NOT_CHOSEN')
+          ? t('datePoll.mustConfirm')
+          : raw.includes('need at least 2')
+          ? t('sharedMenu.tooFew')
+          : raw.includes('need at least 3')
           ? t('rounds.advanceError.tooFew')
           : raw.includes('generate an assignment')
             ? t('rounds.assignment.needed')
@@ -837,19 +853,19 @@ export function RoundHomePage() {
             still moving, and a menu offered earlier was a choice made against
             a number nobody knew. The answer given at creation is already in
             it, so most hosts only confirm. */}
-        {round.status === 'LOCKED' && roundId && (
+        {round.status === 'LOCKED' && roundId && !shared && (
           <MenuPanel roundId={roundId} slotMode={round.slot_mode} status={round.status} />
         )}
 
         {/* WHO MUST NOT COOK FOR WHOM, right before the spin: the roulette
             is the only thing that reads it, so it is set where the roulette
             is. Settings keep a read-only copy. */}
-        {round.status === 'LOCKED' && roundId && <ExclusionsPanel roundId={roundId} />}
+        {round.status === 'LOCKED' && roundId && !shared && <ExclusionsPanel roundId={roundId} />}
 
         {/* Who reads the dish names, asked while the recipes are being
             prepared — from the menu step until the dinner itself. */}
         {(round.status === 'LOCKED' || round.status === 'ASSIGNED' || round.status === 'BRIEFS_CLOSED') &&
-          roundId && <MenuVisibilityPanel roundId={roundId} value={round.menu_visibility} />}
+          roundId && !shared && <MenuVisibilityPanel roundId={roundId} value={round.menu_visibility} />}
 
         {/* A hand-counted dinner has no deadline, no progress count and no
             ballots to wait for — it has a person with a phone and a room. So
@@ -1059,7 +1075,7 @@ export function RoundHomePage() {
           </div>
         )}
 
-        {round.status === 'LOCKED' && (
+        {round.status === 'LOCKED' && !shared && (
           <div className="stack">
             <span className="pass__section-title">{t('rounds.assignment.title')}</span>
             <PassNote short={hasAssignment ? t('rounds.assignment.ready') : t('rounds.assignment.explain')} />
@@ -1126,9 +1142,11 @@ export function RoundHomePage() {
             <button type="button" onClick={onAdvance} disabled={!!nextBlockedReason}>
               {/* What pressing it does, not which phase comes next: the phase
                   names are the app's vocabulary, the action is the host's. */}
-              {t(`rounds.pass.go.${round.status}`, {
-                defaultValue: `${t('actions.next')} → ${t(`rounds.phase.${nextPhase}`)}`,
-              })}
+              {shared && round.status === 'LOCKED'
+                ? t('sharedMenu.startDinner')
+                : t(`rounds.pass.go.${round.status}`, {
+                    defaultValue: `${t('actions.next')} → ${t(`rounds.phase.${nextPhase}`)}`,
+                  })}
             </button>
           </div>
         )}
@@ -1136,10 +1154,59 @@ export function RoundHomePage() {
           </HostPass>
         )}
 
-        {!isHost && round.status === 'LOCKED' && (
+        {!isHost && round.status === 'LOCKED' && !shared && (
           <div className="paper">
             <p className="muted" style={{ margin: 0 }}>{t('rounds.assignment.waitingForHost')}</p>
           </div>
+        )}
+
+        {/* The date is set and you had not said you could make it (0113). */}
+        {!isHost && myMembership?.status === 'ACTIVE' && round.date_poll && (
+          <ChosenDateNotice round={round} onLeave={() => void onLeave()} />
+        )}
+
+        {/* WHEN? Only on a dinner whose date the table decides (0113). Before
+            the chefs, because until it is settled it is the one question the
+            whole table is being asked. */}
+        {round.date_poll && (
+          <Envelope
+            icon={<span className="env-emoji" aria-hidden="true">📅</span>}
+            name={t('datePoll.drawer')}
+            meta={
+              round.date_chosen_day
+                ? new Date(`${round.date_chosen_day}T12:00:00`).toLocaleDateString(profile?.locale ?? 'en', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                  })
+                : t('datePoll.drawerMeta')
+            }
+            badge={dateOpen ? '!' : undefined}
+            tilt={2}
+            onOpen={() => toggle('when')}
+          >
+            {open === 'when' && <DatePollPanel round={round} isHost={isHost} seated={activeApprovedCount} />}
+          </Envelope>
+        )}
+
+        {/* The menu cooked together (0114): what we could cook, what we will,
+            and who brings what. Takes the place of the two recipe envelopes. */}
+        {shared && roundId && (
+          <Envelope
+            icon={<Icon name="menu" />}
+            name={t('sharedMenu.drawer')}
+            meta={t('sharedMenu.drawerMeta')}
+            tilt={3}
+            onOpen={() => toggle('sharedMenu')}
+          >
+            {open === 'sharedMenu' && (
+              <SharedMenuPanel
+                roundId={roundId}
+                isHost={isHost}
+                editable={!frozen && ['DRAFT', 'OPEN', 'LOCKED', 'DINNER'].includes(round.status)}
+              />
+            )}
+          </Envelope>
         )}
 
         {/* ---- Chefs: the roster, and where the host runs the door ---- */}
@@ -1304,7 +1371,7 @@ export function RoundHomePage() {
             alone (HOST, drawn in the pass's colour) — and only while there is a menu being written: before
             the roulette there are no dishes, after the dinner the results page
             has the whole menu. A hidden menu has no envelope at all. */}
-        {menuShown && (
+        {menuShown && !shared && (
           <Envelope
             icon={<Icon name="menu" />}
             name={t('rounds.drawers.menu')}
@@ -1325,6 +1392,7 @@ export function RoundHomePage() {
         )}
 
         {/* ---- The two heavy screens: these take over rather than expand ---- */}
+        {!shared && (
         <Envelope
           icon={<Icon name="myRecipe" />}
           name={t('rounds.drawers.myRecipe')}
@@ -1337,8 +1405,9 @@ export function RoundHomePage() {
           to={`/rounds/${roundId}/brief`}
           tilt={2}
         />
+        )}
 
-        {!myMembership?.is_guest && (
+        {!myMembership?.is_guest && !shared && (
         <Envelope
           icon={<Icon name="received" />}
           name={t('rounds.drawers.received')}

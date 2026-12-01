@@ -10,7 +10,23 @@ import type { RoundRow } from './hooks'
 const PLAYER_STEPS = ['signup', 'recipe', 'vote'] as const
 const HOST_STEPS = ['signup', 'assign', 'recipe', 'vote'] as const
 
-type Step = (typeof HOST_STEPS)[number]
+// A menu cooked together (0114) has no roulette and no recipe to write for
+// somebody: sign up, decide the menu, dinner.
+const SHARED_STEPS = ['signup', 'menu', 'dinner'] as const
+
+type Step = (typeof HOST_STEPS)[number] | (typeof SHARED_STEPS)[number]
+
+const SHARED_STEP_OF: Record<string, Step | 'done'> = {
+  DRAFT: 'signup',
+  OPEN: 'signup',
+  LOCKED: 'menu',
+  ASSIGNED: 'menu',
+  BRIEFS_CLOSED: 'menu',
+  DINNER: 'dinner',
+  VOTING: 'dinner',
+  RESULTS: 'done',
+  ARCHIVED: 'done',
+}
 
 // Which step a phase falls into. RESULTS/ARCHIVED are past the last step
 // rather than a step of their own: the evening is over, and the bar hands
@@ -31,7 +47,7 @@ export function RoundProgress({
   round,
   isHost,
 }: {
-  round: Pick<RoundRow, 'status' | 'voting_mode'>
+  round: Pick<RoundRow, 'status' | 'voting_mode'> & Partial<Pick<RoundRow, 'dinner_kind'>>
   isHost: boolean
 }) {
   const { t } = useTranslation()
@@ -41,13 +57,15 @@ export function RoundProgress({
     return <p className="muted">{t('rounds.phase.CANCELLED')}</p>
   }
 
-  const steps = (isHost ? HOST_STEPS : PLAYER_STEPS).filter(
+  const shared = round.dinner_kind === 'SHARED_MENU'
+  const base: readonly Step[] = shared ? SHARED_STEPS : isHost ? HOST_STEPS : PLAYER_STEPS
+  const steps = base.filter(
     // A step that cannot happen is dropped, not shown and skipped — the
     // same reasoning as visiblePhaseOrder filtering VOTING out today.
     (s) => !(s === 'vote' && round.voting_mode === 'DISABLED'),
   )
 
-  const current = STEP_OF[round.status] ?? 'signup'
+  const current = (shared ? SHARED_STEP_OF : STEP_OF)[round.status] ?? 'signup'
   const currentIdx = current === 'done' ? steps.length : steps.indexOf(current as Step)
 
   return (

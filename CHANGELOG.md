@@ -47,12 +47,19 @@ level, seats or recipe count from a draft's pass fails.
 
 **`0102` (phrases in Italian and Spanish) and `0103` (joining is by code or invitation) are written, tested on the local stack and NOT deployed.** `0103` replaces `join_round` (the ticket argument is gone, so the old signature is dropped) and removes the unused ticket table; deploy it together with the client. The footer version is now `<major>.<commits − 101>`.
 
+**`0112`–`0114` (free text on the fridge, a date the table agrees on, a menu
+cooked together) are written, tested on the local stack and NOT deployed.**
+`supabase/smoke_test19.sql` covers all three. Deploy them with the client:
+`0112` replaces `get_board` and `report_board_message` (same signatures);
+`0114` replaces `advance_phase` (same signature — it also restores the
+DINNER → RESULTS hop for dinners without a vote, which `0035` had dropped).
+New `rounds` columns are granted for reading as `0109` requires.
+
 **Next, in order:**
 
-1. **Free-text chat** alongside the templates — the length cap (280) and
-   the rate limit (the existing 10/hour) are already decided. Less urgent since
-   `0088`: directed phrases and replies were most of what "the fridge is dead"
-   actually meant.
+1. ~~**Free-text chat**~~ — done for the fridge in `0112`, as a host switch.
+   The private threads with your chef stay canned on purpose: one free
+   sentence there is enough to sign it.
 2. **Notifications** — superseded: push shipped (`0047`, `0048`) and covers
    the four moments worth interrupting for. What is left is the asynchronous
    half — the invitation, and reaching people who never switch push on — which

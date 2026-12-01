@@ -339,7 +339,9 @@
       "signup": "Inscription",
       "assign": "Rôles",
       "recipe": "Recette",
-      "vote": "Menu"
+      "vote": "Menu",
+      "menu": "Menu",
+      "dinner": "Dîner"
     },
     "drawers": {
       "chefs": "Chefs",
@@ -1036,8 +1038,16 @@
       "OPENER_HAS_NO_PARENT": "Cette phrase lance quelque chose ; elle ne répond à rien.",
       "PHRASE_NEEDS_VALUE": "Cette phrase a un blanc. Remplissez-le.",
       "PHRASE_TAKES_NO_VALUE": "Cette phrase n'a pas de blanc à remplir.",
-      "VALUE_TOO_LONG": "C'est trop long pour une porte de frigo."
-    }
+      "VALUE_TOO_LONG": "C'est trop long pour une porte de frigo.",
+      "FREE_TEXT_OFF": "Le texte libre est désactivé pour ce dîner.",
+      "EMPTY_MESSAGE": "Le message est vide.",
+      "MESSAGE_TOO_LONG": "280 caractères maximum."
+    },
+    "delete": "Supprimer (Executive Chef)",
+    "openFull": "Plein écran",
+    "closeFull": "Quitter le plein écran",
+    "freePlaceholder": "Écrire à la table…",
+    "freeReplyPlaceholder": "Répondre…"
   },
   "pro": {
     "badge": "Crème",
@@ -1311,7 +1321,8 @@
     },
     "help": "Aide et contact",
     "designBy": "Design par",
-    "faviconBy": "Favicon :"
+    "faviconBy": "Favicon :",
+    "about": "Qu'est-ce que CovertCook"
   },
   "display": {
     "title": "Affichage",
@@ -2167,5 +2178,200 @@
       "backToAuto": "Revenir à l'auto"
     }
   },
-  "wip": "En développement"
+  "wip": "En développement",
+  "home": {
+    "title": "Vous cuisinez ce qu'un autre a choisi pour vous.",
+    "lead": "Un dîner entre amis : chacun écrit en secret la recette qu'un autre devra cuisiner. Vous ne savez pas qui a choisi la vôtre. Vous le découvrez à table.",
+    "start": "Créer un compte",
+    "toMyDinners": "Aller à mes dîners",
+    "free": "Gratuit, sans publicité. Sur le téléphone ou dans le navigateur.",
+    "slidesLabel": "À quoi ressemble l'app",
+    "prev": "Image précédente",
+    "next": "Image suivante",
+    "slides": [
+      "Un tutoriel vous guide pour votre premier dîner",
+      "La page du dîner : tout est dans des enveloppes sur la table",
+      "La recette à cuisiner, écrite par quelqu'un d'autre",
+      "Posez une question à qui l'a écrite, sans savoir qui c'est",
+      "Après le dîner, on vote pour les plats",
+      "Le classement et la révélation : qui a écrit pour qui",
+      "Le carnet : les recettes de la soirée restent à vous"
+    ],
+    "howTitle": "Comment ça marche",
+    "steps": {
+      "invite": {
+        "title": "Invitez vos amis",
+        "body": "Créez le dîner et partagez un code ou une invitation. Fixez la date tout de suite ou décidez-la ensemble."
+      },
+      "write": {
+        "title": "Écrivez la recette d'un autre",
+        "body": "Une roulette vous attribue un invité en secret : c'est vous qui choisissez ce qu'il cuisinera."
+      },
+      "cook": {
+        "title": "Cuisinez celle que vous recevez",
+        "body": "Vous recevez une recette écrite par quelqu'un que vous ne connaissez pas. Vous pouvez lui poser des questions anonymement."
+      },
+      "reveal": {
+        "title": "Buffet, vote, révélation",
+        "body": "On mange tout ensemble, on vote pour les plats et on découvre qui a écrit pour qui."
+      }
+    },
+    "kinds": "Vous préférez cuisiner ensemble ? Avec le menu partagé, vous votez pour les recettes et chacun choisit les ingrédients qu'il apporte.",
+    "tutorialTitle": "Essayez sans compte",
+    "tutorialBody": "Un faux dîner, en deux minutes, avec un chef qui vous guide pas à pas. Rien n'est enregistré.",
+    "tutorialCta": "Ouvrir le tutoriel",
+    "faqTitle": "Questions fréquentes",
+    "allQuestions": "Toutes les questions",
+    "contactTitle": "Idées, bugs et contact",
+    "contactBody": "Chaque message est lu par une personne. Une idée, une erreur, une question : écrivez-nous.",
+    "idea": "Proposer une idée",
+    "ideaSubject": "Une idée pour CovertCook",
+    "bug": "Signaler un bug ou une erreur",
+    "bugSubject": "Bug dans CovertCook",
+    "tip": "Offrez-nous une pizza",
+    "installTitle": "Installez-la sur votre téléphone",
+    "installBody": "Sur Android, elle arrive bientôt sur Google Play. En attendant, ouvrez cette page sur votre téléphone et choisissez « Ajouter à l'écran d'accueil » : elle fonctionne comme une app, notifications comprises."
+  },
+  "evening": {
+    "group": "La soirée",
+    "tooLate": "Ce n'est plus modifiable : le dîner a commencé.",
+    "kind": {
+      "title": "Type de dîner",
+      "label": "Le jeu secret, ou un menu décidé ensemble.",
+      "SECRET": "Dîner secret",
+      "SECRETHint": "Chacun écrit en secret la recette qu'un autre devra cuisiner.",
+      "SHARED_MENU": "Menu partagé",
+      "SHARED_MENUHint": "Proposez et votez les recettes ensemble, puis chacun choisit les ingrédients qu'il apporte. Pas de roulette, pas de vote sur les plats."
+    },
+    "date": {
+      "title": "Date",
+      "label": "Vous la fixez, ou la table décide.",
+      "FIXED": "Je la fixe",
+      "FIXEDHint": "Vous l'écrivez dans les infos du dîner, quand vous voulez.",
+      "POLL": "À décider ensemble",
+      "POLLHint": "Chacun colore les jours où il est libre ; l'app compte et vous confirmez le meilleur.",
+      "closeLabel": "Les réponses se ferment :",
+      "closeALL": "Quand tout le monde a répondu",
+      "closeDEADLINE": "À une date et une heure"
+    },
+    "messages": {
+      "title": "Messages sur le frigo",
+      "label": "Phrases toutes faites seulement, ou texte libre aussi.",
+      "PHRASES": "Phrases seulement",
+      "PHRASESHint": "Personne ne peut se trahir par sa façon d'écrire.",
+      "FREE": "Texte libre aussi",
+      "FREEHint": "Chacun peut écrire ce qu'il veut. Les gros mots sont signalés et vous pouvez supprimer n'importe quel message."
+    }
+  },
+  "datePoll": {
+    "drawer": "Quand ?",
+    "drawerMeta": "Marquez les jours où vous êtes libre",
+    "how": "Touchez un jour : la première fois il devient toute la journée, puis matin, après-midi, soir, et de nouveau libre. Ou choisissez une couleur ci-dessous et chaque toucher peint celle-là.",
+    "answered": "{{count}} sur {{total}} ont répondu",
+    "closesAt": "réponses jusqu'au {{when}}",
+    "closed": "réponses closes",
+    "closesWhenAll": "se ferme quand tout le monde a répondu",
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "parts": {
+      "1": "Matin",
+      "2": "Après-midi",
+      "4": "Soir",
+      "7": "Toute la journée"
+    },
+    "initials": {
+      "1": "M",
+      "2": "A",
+      "4": "S"
+    },
+    "people": "{{count}} personnes",
+    "people_one": "1 personne",
+    "people_other": "{{count}} personnes",
+    "whenThatDay": "Quand êtes-vous libre ce jour-là ?",
+    "notThisDay": "Pas libre",
+    "showNames": "Afficher les noms",
+    "hideNames": "Masquer les noms",
+    "best": "Les meilleurs moments pour l'instant",
+    "readyBest": "Prêt : les meilleurs moments",
+    "everybody": "— tout le monde !",
+    "choose": "Choisir",
+    "confirm": "Confirmer la date",
+    "time": "Heure",
+    "hostNote": "Confirmer fixe la date du dîner et prévient ceux qui ne sont pas libres.",
+    "chosen": "Date choisie : {{day}}, {{part}}",
+    "reopen": "Rouvrir",
+    "mustConfirm": "Confirmez d'abord la date dans l'enveloppe « Quand ? ».",
+    "settingsNote": "La table décide la date : elle se remplit toute seule quand vous la confirmez dans l'enveloppe « Quand ? ».",
+    "notice": {
+      "title": "Le dîner est fixé au {{day}} ({{part}}), et vous aviez dit ne pas être libre.",
+      "body": "Si vous ne pouvez pas venir, vous pouvez quitter le dîner. Si vous pouvez finalement, dites-le et cet avis disparaît.",
+      "comeAnyway": "Je serai là quand même",
+      "leave": "Quitter le dîner"
+    },
+    "errors": {
+      "DATE_POLL_OFF": "La date de ce dîner ne se décide pas ensemble.",
+      "DATE_ALREADY_CHOSEN": "La date est déjà confirmée.",
+      "DATE_POLL_TOO_LATE": "Trop tard pour changer la date : le dîner a commencé.",
+      "DATE_POLL_DEADLINE_PAST": "Cette échéance est déjà passée.",
+      "DATE_IN_PAST": "Ce jour est déjà passé.",
+      "DATE_TOO_FAR": "Trop loin dans le temps.",
+      "KIND_TOO_LATE": "Le type de dîner n'est plus modifiable."
+    },
+    "brush": "Couleur à peindre",
+    "cycleHint": "Chaque toucher avance : toute la journée → matin → après-midi → soir → rien.",
+    "brushHint": "Chaque toucher marque « {{part}} ». Touchez à nouveau la couleur pour revenir au cycle."
+  },
+  "sharedMenu": {
+    "drawer": "Menu partagé",
+    "drawerMeta": "Recettes, votes et qui apporte quoi",
+    "you": "vous",
+    "by": "proposée par {{name}}",
+    "iBring": "J'apporte :",
+    "onTheMenu": "Au menu",
+    "noneChosen": "Le menu n'est pas encore décidé : votez pour les propositions ci-dessous. Quand l'Executive Chef l'aura fixé, vous pourrez dire ce que vous apportez.",
+    "noneChosenHost": "Aucune recette choisie. Regardez les votes et appuyez sur « Mettre au menu » sur celles à cuisiner.",
+    "stillNeeded": "Il manque encore {{count}} ingrédients : cochez ceux que vous apportez.",
+    "proposals": "Propositions",
+    "noProposals": "Pas encore de proposition.",
+    "proposeRecipe": "Proposer une recette",
+    "recipeTitle": "Nom de la recette",
+    "recipeNotes": "Notes (facultatives)",
+    "recipeIngredients": "Ingrédients",
+    "ingredientsPlaceholder": "Un par ligne, ou séparés par des virgules",
+    "propose": "Proposer",
+    "choose": "Mettre au menu",
+    "unchoose": "Retirer du menu",
+    "delete": "Supprimer",
+    "addIngredient": "Ajouter un ingrédient",
+    "removeIngredient": "Retirer l'ingrédient",
+    "extras": "J'apporte aussi…",
+    "extrasHint": "Boissons, pain, un snack : ce que vous apportez en plus des ingrédients.",
+    "extraPlaceholder": "Ex. deux bouteilles de vin",
+    "add": "Ajouter",
+    "startDinner": "À table !",
+    "tooFew": "Il faut au moins 2 personnes à table.",
+    "errors": {
+      "ALREADY_CLAIMED": "Quelqu'un d'autre l'apporte déjà.",
+      "NOT_ON_THE_MENU": "La recette doit d'abord être au menu.",
+      "NOT_YOURS": "Ce n'est pas à vous.",
+      "ALREADY_CHOSEN": "Elle est au menu : seul l'Executive Chef peut la retirer.",
+      "MENU_CLOSED": "Le menu est fermé.",
+      "TOO_MANY_PROPOSALS": "Trop de propositions.",
+      "TOO_MANY_INGREDIENTS": "Trop d'ingrédients.",
+      "TOO_MANY_EXTRAS": "Vous en avez déjà ajouté assez.",
+      "NOTE_TOO_LONG": "Note trop longue (80 caractères maximum).",
+      "EMPTY_INGREDIENT": "Écrivez l'ingrédient.",
+      "MENU_ALREADY_SET": "Le menu est déjà fixé : il ne reste qu'à dire qui apporte quoi.",
+      "MENU_NOT_SET": "L'Executive Chef doit d'abord fixer le menu."
+    },
+    "addedByOthers": "Ajoutés par la table",
+    "addedBy": "ajouté par {{name}}",
+    "suggestIngredient": "Ajouter à la recette",
+    "notePlaceholder": "Une note : 200 g, farine complète…",
+    "addedByYou": "ajouté par vous",
+    "otherProposals": "Autres propositions (vous seul les voyez)",
+    "howItGoes": "Proposez et votez. Quand l'Executive Chef fixe le menu, les propositions se ferment et chacun dit ce qu'il apporte.",
+    "ingredientN": "Ingrédient {{n}}",
+    "anotherIngredient": "Un autre ingrédient"
+  }
 }
