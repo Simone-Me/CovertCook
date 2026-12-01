@@ -1,4 +1,4 @@
-// Two per-device display preferences. localStorage and not a profile column:
+// Per-device display preferences. localStorage and not a profile column:
 // they depend on the screen in your hand, not on who you are, and a phone and
 // a laptop should be able to disagree. Storage can be refused (private mode),
 // so every read has a default and every write is allowed to fail.
@@ -63,4 +63,26 @@ export function countdownHidden(): boolean {
 
 export function setCountdownHidden(hidden: boolean) {
   write(COUNTDOWN_KEY, hidden ? '1' : '0')
+}
+
+/** What the app's column lies on, on a computer (a phone is all column). */
+export const BACKDROPS = ['grass', 'wood', 'cloth', 'none'] as const
+export type Backdrop = (typeof BACKDROPS)[number]
+export const DEFAULT_BACKDROP: Backdrop = 'grass'
+
+const BACKDROP_KEY = 'covertcook.backdrop'
+
+export function getBackdrop(): Backdrop {
+  const raw = read(BACKDROP_KEY)
+  return BACKDROPS.find((b) => b === raw) ?? DEFAULT_BACKDROP
+}
+
+/** The stylesheet does the rest, from the attribute (table.css). */
+export function applyBackdrop(backdrop: Backdrop = getBackdrop()) {
+  document.documentElement.dataset.backdrop = backdrop
+}
+
+export function setBackdrop(backdrop: Backdrop) {
+  write(BACKDROP_KEY, backdrop)
+  applyBackdrop(backdrop)
 }

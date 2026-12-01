@@ -1124,7 +1124,7 @@
     "terms": "Conditions",
     "privacy": "Confidentialité",
     "contact": "Contact",
-    "soon": "Cette page n'est pas encore écrite. Elle devra exister avant que CovertCook accepte le moindre paiement — voir ROADMAP.md.",
+    "soon": "Cette page n'est pas encore écrite. Elle devra exister avant que CovertCook accepte le moindre paiement — voir docs/ROADMAP.md.",
     "updated": "Dernière mise à jour",
     "termsDoc": {
       "title": "Conditions d'utilisation",
@@ -1332,7 +1332,15 @@
       "medium": "Moyen",
       "large": "Grand"
     },
-    "textSize": "Taille du texte"
+    "textSize": "Taille du texte",
+    "backdrop": {
+      "title": "Arrière-plan",
+      "grass": "Pelouse",
+      "wood": "Table en bois",
+      "cloth": "Grande nappe",
+      "none": "Aucun",
+      "hint": "Visible sur les grands écrans (ordinateurs)."
+    }
   },
   "push": {
     "title": "Notifications",

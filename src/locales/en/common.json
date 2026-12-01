@@ -1124,7 +1124,7 @@
     "terms": "Terms",
     "privacy": "Privacy",
     "contact": "Contact",
-    "soon": "This page is not written yet. It has to exist before CovertCook takes any money — see ROADMAP.md.",
+    "soon": "This page is not written yet. It has to exist before CovertCook takes any money — see docs/ROADMAP.md.",
     "updated": "Last updated",
     "termsDoc": {
       "title": "Terms of use",
@@ -1332,7 +1332,15 @@
       "medium": "Medium",
       "large": "Large"
     },
-    "textSize": "Text size"
+    "textSize": "Text size",
+    "backdrop": {
+      "title": "Background",
+      "grass": "Lawn",
+      "wood": "Wooden table",
+      "cloth": "Big tablecloth",
+      "none": "None",
+      "hint": "Shown on wide screens (computers)."
+    }
   },
   "push": {
     "title": "Notifications",

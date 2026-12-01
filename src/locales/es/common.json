@@ -1129,7 +1129,15 @@
       "medium": "Mediano",
       "large": "Grande"
     },
-    "textSize": "Tamaño del texto"
+    "textSize": "Tamaño del texto",
+    "backdrop": {
+      "title": "Fondo",
+      "grass": "Césped",
+      "wood": "Mesa de madera",
+      "cloth": "Mantel grande",
+      "none": "Ninguno",
+      "hint": "Se ve en pantallas anchas (ordenadores)."
+    }
   },
   "push": {
     "title": "Notificaciones",
@@ -1956,7 +1964,7 @@
     "terms": "Condiciones",
     "privacy": "Privacidad",
     "contact": "Contacto",
-    "soon": "Esta página aún no está escrita. Tiene que existir antes de que CovertCook cobre nada — ver ROADMAP.md.",
+    "soon": "Esta página aún no está escrita. Tiene que existir antes de que CovertCook cobre nada — ver docs/ROADMAP.md.",
     "updated": "Última actualización",
     "termsDoc": {
       "title": "Condiciones de uso",
