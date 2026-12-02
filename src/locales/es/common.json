@@ -360,9 +360,9 @@
       "myRecipeMeta": "El plato que estoy pidiendo"
     },
     "waiting": {
-      "assignment": "Se abre cuando el Executive Chef hace girar la ruleta",
+      "assignment": "Esperando a otros chefs",
       "briefs": "Se abre cuando han llegado las recetas",
-      "vote": "Se abre cuando el Executive Chef inicia la votación"
+      "vote": "El Executive Chef aún no ha abierto la votación"
     },
     "info": {
       "title": "Cena",
@@ -834,7 +834,7 @@
       "howManyHint": "Cuenta a todos en la mesa, no solo a los chefs — quien vino sin cocinar también comió, y también tiene voz.",
       "tooManyForDish": "Son más manos que personas. Votan {{n}}.",
       "tooManyForPlace": "Ese puesto ya se ha dado {{n}} veces — cada uno tiene exactamente uno que dar.",
-      "atTheTable": "Se cuenta en la mesa — levanta la mano cuando el Executive Chef lo pida"
+      "atTheTable": "El Executive Chef aún no ha abierto la votación"
     },
     "style": "Cómo se desarrolla esta votación",
     "deadlineSet": "Cierra a las {{time}}. Un plazo es una promesa, así que no se mueve.",
