@@ -360,9 +360,9 @@
       "myRecipeMeta": "The dish I am asking for"
     },
     "waiting": {
-      "assignment": "Opens once the Executive Chef spins the roulette",
+      "assignment": "Waiting for other chefs",
       "briefs": "Opens once the recipes are in",
-      "vote": "Opens when the Executive Chef starts the vote"
+      "vote": "The Executive Chef hasn't opened the vote yet"
     },
     "info": {
       "title": "Dinner",
@@ -833,7 +833,7 @@
       "howManyHint": "Count everyone at the table, not just the chefs — somebody who turned up without cooking still ate, and still gets a say.",
       "tooManyForDish": "That is more hands than there are people. There are {{n}} voting.",
       "tooManyForPlace": "That place has been given out {{n}} times already — everybody has exactly one to give.",
-      "atTheTable": "Counted at the table — raise your hand when the Executive Chef asks"
+      "atTheTable": "The Executive Chef hasn't opened the vote yet"
     },
     "style": "How this vote runs",
     "deadlineSet": "Closes at {{time}}. A deadline is a promise, so it stays put.",

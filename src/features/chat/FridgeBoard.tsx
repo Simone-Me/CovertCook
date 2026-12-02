@@ -448,6 +448,7 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
           scroll over it in the window. Growing the fridge to fit the
           conversation would turn a room into a background. */}
       <div className="fridge">
+        <div className="fridge__frame">
         <div className="fridge__stack">
           {board?.length === 0 && <p className="muted fridge__empty">{t('board.empty')}</p>}
           {threadsOf(board ?? []).map(({ head, replies }) =>
@@ -475,6 +476,7 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
               </div>
             ),
           )}
+        </div>
         </div>
       </div>
 

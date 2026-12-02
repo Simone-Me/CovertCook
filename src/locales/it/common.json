@@ -360,9 +360,9 @@
       "myRecipeMeta": "Il piatto che sto chiedendo"
     },
     "waiting": {
-      "assignment": "Si apre quando l'Executive Chef fa girare la roulette",
+      "assignment": "In attesa di altri cuochi",
       "briefs": "Si apre quando le ricette sono arrivate",
-      "vote": "Si apre quando l'Executive Chef avvia il voto"
+      "vote": "L'Executive Chef non ha ancora aperto il voto"
     },
     "info": {
       "title": "Cena",
@@ -834,7 +834,7 @@
       "howManyHint": "Conta tutti a tavola, non solo gli chef — chi è venuto senza cucinare ha comunque mangiato, e ha diritto di parola.",
       "tooManyForDish": "Sono più mani di quante persone ci siano. Votano in {{n}}.",
       "tooManyForPlace": "Quel posto è già stato assegnato {{n}} volte — ognuno ne ha esattamente uno da dare.",
-      "atTheTable": "Si conta a tavola — alza la mano quando l'Executive Chef lo chiede"
+      "atTheTable": "L'Executive Chef non ha ancora aperto il voto"
     },
     "style": "Come si svolge questo voto",
     "deadlineSet": "Chiude alle {{time}}. Una scadenza è una promessa, quindi non si sposta.",

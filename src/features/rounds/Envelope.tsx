@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 // A drawer, drawn as an envelope. Two ways of opening, both of which the
@@ -10,8 +10,9 @@ import { useNavigate } from 'react-router-dom'
 //                change IS the takeover, not an alternative to it.
 //   - `onOpen` — the light ones. Expands in place, one at a time.
 //
-// `waitingFor` renders it dimmed and unclickable with the reason showing.
-// A drawer that will never open in this round is not rendered at all —
+// `waitingFor` renders it dimmed, with the reason showing at full strength.
+// It can't be opened, but pressing it enlarges the reason like an info note,
+// and pressing again shrinks it. A drawer that will never open in this round is not rendered at all —
 // dimmed means "not yet", never "not at all".
 export function Envelope({
   icon,
@@ -39,16 +40,22 @@ export function Envelope({
 }) {
   const navigate = useNavigate()
   const disabled = !!waitingFor
+  const [explained, setExplained] = useState(false)
 
   return (
     <div>
       <button
         type="button"
-        className={`env tilt-${tilt}${hostOnly ? ' env--hostonly' : ''}`}
-        disabled={disabled}
-        aria-expanded={children ? true : undefined}
+        className={`env tilt-${tilt}${hostOnly ? ' env--hostonly' : ''}${disabled ? ' env--waiting' : ''}${
+          disabled && explained ? ' is-explained' : ''
+        }`}
+        aria-disabled={disabled || undefined}
+        aria-expanded={disabled ? explained : children ? true : undefined}
         onClick={() => {
-          if (disabled) return
+          if (disabled) {
+            setExplained((v) => !v)
+            return
+          }
           if (to) navigate(to)
           else onOpen?.()
         }}

@@ -4,6 +4,7 @@ Short, by month. Details are in git history. All migrations up to `0115` are in
 production.
 
 ## 2026-12
+- New watercolour Fridge picture that fills the chat edges; locked drawers show their reason and enlarge it on tap.
 - Fixed the dinner list failing for everyone (`0115`).
 - Front page uses the full width on computers; selectable background (lawn,
   wood, tablecloth, none).

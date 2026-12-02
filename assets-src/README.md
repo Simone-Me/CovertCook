@@ -61,7 +61,7 @@ PY
 To regenerate the fridge WebP after editing the master:
 
 ```
-python -c "from PIL import Image; im=Image.open('assets-src/inside_fridge.png'); w=820; im.resize((w, round(im.height*w/im.width)), Image.LANCZOS).save('public/backgrounds/fridge-inside.webp','WEBP',quality=82,method=6)"
+python -c "from PIL import Image; Image.open('assets-src/inside_fridge.png').convert('RGBA').save('public/backgrounds/fridge-inside.webp','WEBP',quality=88,method=6)"
 ```
 
 `public/logo-hands-white-borders-nobg2.png` (the chef peeking over the counter

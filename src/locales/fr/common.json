@@ -360,9 +360,9 @@
       "myRecipeMeta": "Le plat que je demande"
     },
     "waiting": {
-      "assignment": "S'ouvre quand l'Executive Chef lance la roulette",
+      "assignment": "En attente des autres chefs",
       "briefs": "S'ouvre quand les recettes sont rentrées",
-      "vote": "S'ouvre quand l'Executive Chef lance le vote"
+      "vote": "L'Executive Chef n'a pas encore ouvert le vote"
     },
     "info": {
       "title": "Dîner",
@@ -833,7 +833,7 @@
       "howManyHint": "Comptez tout le monde à table, pas seulement les chefs — quelqu'un venu sans cuisiner a quand même mangé, et a quand même son mot à dire.",
       "tooManyForDish": "C'est plus de mains qu'il n'y a de personnes. Il y a {{n}} votants.",
       "tooManyForPlace": "Cette place a déjà été donnée {{n}} fois — chacun n'en a qu'une à donner.",
-      "atTheTable": "Compté à table — levez la main quand l'Executive Chef le demande"
+      "atTheTable": "L'Executive Chef n'a pas encore ouvert le vote"
     },
     "style": "Comment se déroule ce vote",
     "deadlineSet": "Ferme à {{time}}. Une échéance est une promesse : elle ne bouge plus.",
