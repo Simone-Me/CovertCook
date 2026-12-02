@@ -64,6 +64,12 @@ To regenerate the fridge WebP after editing the master:
 python -c "from PIL import Image; Image.open('assets-src/inside_fridge.png').convert('RGBA').save('public/backgrounds/fridge-inside.webp','WEBP',quality=88,method=6)"
 ```
 
+The full-screen Fridge uses only the inside (`assets-src/inside_fridge_interior.png`):
+
+```
+python -c "from PIL import Image; Image.open('assets-src/inside_fridge_interior.png').save('public/backgrounds/fridge-interior.webp','WEBP',quality=88,method=6)"
+```
+
 `public/logo-hands-white-borders-nobg2.png` (the chef peeking over the counter
 in the creation sheet, transparent with a white outline) and `public/logos/hat-red-on-white.png` (the face in the
 tour's bubble and on its last screen) are used exactly as the designer supplied
