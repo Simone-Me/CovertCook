@@ -88,15 +88,8 @@
  * for. A drawer that will NEVER open in this round is not rendered at all
  * — see docs/DESIGN.md: "dimmed means not yet, never not at all". */
 .env--waiting {
-  cursor: help;
-}
-
-/* The envelope is dimmed, the words are not: they are the point. */
-.env--waiting::before,
-.env--waiting::after,
-.env--waiting .env__ico,
-.env--waiting .env__name {
   opacity: 0.5;
+  cursor: help;
 }
 
 .env--waiting::after {
@@ -105,13 +98,31 @@
 }
 
 .env--waiting .env__meta {
-  opacity: 1;
-  font-weight: 600;
   transition: font-size 0.18s ease;
 }
 
+/* Tapped: the reason grows and turns black. Opacity on the envelope would
+   grey the words with it, so the envelope is faded piece by piece instead —
+   it looks the same as above, and only the words come forward. */
+.env--waiting.is-explained {
+  opacity: 1;
+  background: color-mix(in srgb, var(--env) 50%, transparent);
+  border-color: color-mix(in srgb, var(--env-edge) 50%, transparent);
+  box-shadow: 0 1px 1px rgba(120, 60, 30, 0.06), 0 7px 16px rgba(120, 60, 30, 0.08);
+}
+
+.env--waiting.is-explained::before,
+.env--waiting.is-explained::after,
+.env--waiting.is-explained .env__ico,
+.env--waiting.is-explained .env__name {
+  opacity: 0.5;
+}
+
 .env--waiting.is-explained .env__meta {
+  opacity: 1;
+  color: #000;
   font-size: 16px;
+  font-weight: 600;
 }
 
 .env__ico {
@@ -5059,4 +5070,29 @@ button.backdrops__pick.is-on {
 
 .backdrops__swatch.is-cloth {
   background: conic-gradient(#dd8f94 25%, #fffcf6 0 50%, #c6202c 0 75%, #dd8f94 0) 0 0 / 10px 10px;
+}
+
+/* Full screen is the inside of the fridge, not the whole appliance: the
+   compartment and the open door, cropped to whatever shape the screen is, so
+   the edges of the picture are the edges of the screen and every pixel is
+   room for the conversation. */
+.fridge-room.is-full .fridge__frame {
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+  background: url('/backgrounds/fridge-interior.webp') 20% center / cover no-repeat;
+  border-radius: 6px;
+}
+
+.fridge-room.is-full .fridge__stack {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  border-radius: 6px;
 }
