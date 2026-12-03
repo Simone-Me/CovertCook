@@ -177,7 +177,11 @@ function AlertCard({ roundId, alert }: { roundId: string; alert: HostAlertDetail
   const reported =
     alert.alert_type === 'REPORTED_PRIVATE' ||
     alert.alert_type === 'REPORTED_FRIDGE' ||
-    alert.alert_type === 'REPORTED_PHOTO'
+    alert.alert_type === 'REPORTED_PHOTO' ||
+    alert.alert_type === 'REPORTED_RECIPE'
+  // A word in a recipe is a question with two answers, and the buttons say
+  // them (0117): it was an insult, or it was fine.
+  const recipeWord = alert.alert_type === 'REPORTED_RECIPE'
 
   return (
     <div className="card">
@@ -239,7 +243,7 @@ function AlertCard({ roundId, alert }: { roundId: string; alert: HostAlertDetail
           {confirming === 'flag' ? (
             <InlineConfirm
               title={t('alerts.confirm.flagTitle')}
-              confirmLabel={t('alerts.actions.flag')}
+              confirmLabel={recipeWord ? t('alerts.actions.insult') : t('alerts.actions.flag')}
               busy={busy}
               onConfirm={flag}
               onCancel={() => setConfirming(null)}
@@ -297,7 +301,7 @@ function AlertCard({ roundId, alert }: { roundId: string; alert: HostAlertDetail
 
               {reported && alert.seat_id && (
                 <button type="button" className="secondary" disabled={busy} onClick={() => setConfirming('flag')}>
-                  {t('alerts.actions.flag')}
+                  {recipeWord ? t('alerts.actions.insult') : t('alerts.actions.flag')}
                 </button>
               )}
 
@@ -315,7 +319,7 @@ function AlertCard({ roundId, alert }: { roundId: string; alert: HostAlertDetail
               {/* Small, and last. Resolving is not an achievement — it is the
                   host saying they have read this and it is over. */}
               <button type="button" className="pillbtn" disabled={busy} onClick={resolve}>
-                {reported ? t('alerts.actions.dontFlag') : t('alerts.resolve')}
+                {recipeWord ? t('alerts.actions.fine') : reported ? t('alerts.actions.dontFlag') : t('alerts.resolve')}
               </button>
             </div>
           )}

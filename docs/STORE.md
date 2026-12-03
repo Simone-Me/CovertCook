@@ -34,7 +34,7 @@ Resend are service providers.
 | Health info (allergies, diets) | Yes | Explicit consent; shown without names |
 | Photos | Yes | Album; location removed. Plate-analysis photos are **not** collected |
 | Messages | Yes | Phrases and free text; 48 h on the Fridge, kept longer if reported or deleted by the host |
-| Other user content | No | Recipes, votes, dinner names, availability, shared-menu entries, plate corrections |
+| Other user content | No | Recipes, votes, dinner names, availability, shared-menu entries, plate corrections. A recipe sentence with a flagged word goes to that dinner's Executive Chef |
 | Device id | Yes | Push address only |
 
 Not collected: location, contacts, calendar, financial data, analytics, crash

@@ -993,7 +993,9 @@ export async function saveBriefDraft(input: {
    *  own `recipes_per_brief`, so a hand-made call cannot buy a second recipe. */
   position?: number
 }) {
-  const res = await guardedRpc('save_brief_draft', {
+  // Not guardedRpc: a recipe with a flagged word is delivered and checked by
+  // the Executive Chef instead of refused (0117). The editor warns the writer.
+  const res = await supabase.rpc('save_brief_draft', {
     p_round_id: input.roundId,
     p_dish_name: input.dishName,
     p_course: input.course,
@@ -1012,7 +1014,18 @@ export async function saveBriefDraft(input: {
 }
 
 export async function submitBrief(roundId: string) {
-  const res = await guardedRpc('submit_brief', { p_round_id: roundId })
+  const res = await supabase.rpc('submit_brief', { p_round_id: roundId })
+  return unwrap(res)
+}
+
+/** After sending a recipe the browser flagged: the sentence goes to the
+ *  Executive Chef, who lets it be or warns the seat (0117). */
+export async function reportMyRecipeWord(roundId: string, word: string, sentence: string) {
+  const res = await supabase.rpc('report_my_recipe_word', {
+    p_round_id: roundId,
+    p_word: word,
+    p_sentence: sentence,
+  })
   return unwrap(res)
 }
 
@@ -1398,6 +1411,7 @@ export type HostAlertType =
   | 'REPORTED_PRIVATE'
   | 'REPORTED_FRIDGE'
   | 'REPORTED_PHOTO'
+  | 'REPORTED_RECIPE'
   | 'ENTER_REQUEST'
   | 'LATE_ENTRY_CHAIN'
   | 'CLOSED_CHAIN'

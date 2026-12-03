@@ -534,7 +534,7 @@
     "sharedMenu": {
       "title": "Already on the menu",
       "nothingYet": "Nothing has been sent yet.",
-      "why": "Dish names only — never who wrote them or who is cooking them. It is here so the table does not end up with three tiramisù.",
+      "why": "To avoid not ending up with three tiramisù.",
       "label": "The menu while recipes are written",
       "HIDDEN": "Keep the surprise",
       "HIDDENHint": "Nobody sees a dish before the dinner.",
@@ -721,7 +721,7 @@
     "yours": "Yours",
     "sendFinal": "Send — final",
     "submitConfirmTitle": "Send this recipe? It cannot be changed afterwards.",
-    "submitConfirmWhy": "It reaches your cook the moment you send it, and the form locks. There is no editing, no unsending and no second version — so read it back once before you press.",
+    "submitConfirmWhy": "It reaches your cook the moment you send it, and the form locks. Read it back once before you press.",
     "submitConfirmAllergen": "It contains {{items}}, and somebody at this table has said that matters to them. It goes out as it is — the Executive Chef is told so it can be announced, and a card goes by the dish. Change it now if you would rather.",
     "summaryDish": "Dish: {{name}}",
     "summaryLink": "A link to follow: {{url}}",
@@ -755,6 +755,11 @@
       "saved": "✏️ Draft saved",
       "local": "✏️ Draft kept on this phone — it will be sent up when the connection is back",
       "sent": "✓ Sent to your cook"
+    },
+    "wordCheck": {
+      "why": "This recipe contains “{{word}}”. It will be sent to the Executive Chef to check.",
+      "ok": "OK",
+      "change": "No, I’ll change the words"
     }
   },
   "chat": {
@@ -934,6 +939,7 @@
       "REPORTED_PRIVATE": "Report — a phrase in a private thread",
       "REPORTED_FRIDGE": "Report — a phrase in the fridge",
       "REPORTED_PHOTO": "Report — a photograph",
+      "REPORTED_RECIPE": "Report — a word in a recipe",
       "ENTER_REQUEST": "Someone is at the door",
       "LATE_ENTRY_CHAIN": "A late arrival went into the chain",
       "CLOSED_CHAIN": "The chain was closed again",
@@ -942,34 +948,36 @@
       "UNKNOWN": "Something happened"
     },
     "what": {
-      "CANNOT_COOK": "{{who}} has told {{counterpart}}, in their own thread, that they cannot cook the recipe they were sent.",
-      "NO_BRIEF": "{{who}} says nothing has arrived from {{counterpart}} — there is no recipe to cook.",
-      "DROPOUT": "{{who}} has left this dinner. Their seat is empty and the chain is a link short.",
-      "ACCOUNT_CLOSED": "{{who}} closed their CovertCook account, which takes their seat at this dinner with it.",
-      "REPORTED_PRIVATE": "Somebody reported this phrase, sent by {{who}} in a private thread.",
-      "REPORTED_FRIDGE": "Somebody reported this phrase, posted by {{who}} where the whole table could read it.",
-      "REPORTED_PHOTO": "Somebody reported the photograph {{who}} put in the album.",
-      "ENTER_REQUEST": "{{who}} is asking for a seat at this dinner, and is waiting on your answer.",
-      "LATE_ENTRY_CHAIN": "{{who}} arrived after the chain was dealt and has been spliced into it, beside {{counterpart}}.",
-      "CLOSED_CHAIN": "A removal broke the chain and it has been closed again: {{who}} now writes for {{counterpart}}.",
-      "ORFAN_MEAL": "{{who}} was removed and the chain kept its shape, so {{dish}} — written by {{counterpart}} — has nobody to cook it.",
-      "ALLERGY_ALERT": "{{dish}}, written for {{who}}, carries something they have declared.",
-      "UNKNOWN": "Something happened that this version of the app has no name for."
+      "CANNOT_COOK": "{{who}} says they cannot cook the recipe from {{counterpart}}.",
+      "NO_BRIEF": "{{who}} has received no recipe from {{counterpart}}.",
+      "DROPOUT": "{{who}} has left the dinner.",
+      "ACCOUNT_CLOSED": "{{who}} closed their account and leaves the dinner.",
+      "REPORTED_PRIVATE": "A phrase by {{who}} in a private conversation was reported.",
+      "REPORTED_FRIDGE": "A phrase by {{who}} on the fridge was reported.",
+      "REPORTED_PHOTO": "A photo by {{who}} in the album was reported.",
+      "REPORTED_RECIPE": "The recipe by {{who}} ({{dish}}) contains a word to check.",
+      "ENTER_REQUEST": "{{who}} asks to join.",
+      "LATE_ENTRY_CHAIN": "{{who}} arrived after the roulette and joined the chain, next to {{counterpart}}.",
+      "CLOSED_CHAIN": "After someone left, the chain was closed: {{who}} now writes for {{counterpart}}.",
+      "ORFAN_MEAL": "{{who}} left: {{dish}}, written by {{counterpart}}, has no cook.",
+      "ALLERGY_ALERT": "{{dish}}, for {{who}}, contains something they declared.",
+      "UNKNOWN": "Something happened that this version of the app does not recognise."
     },
     "how": {
-      "CANNOT_COOK": "Read the recipe first. Most dishes bend — an ingredient swapped, a step left out, a version found online. Saying so to the table, below, is usually the whole of the fix: a recipe here is not rewritten because somebody would rather cook something else.",
-      "NO_BRIEF": "Look at the chain: a seat with nobody writing for it is the usual cause. Saying so to the table, below, reaches both of them at once.",
-      "DROPOUT": "Nothing has to happen. If the hole in the chain matters more than the empty seat, it can be dealt again from the chain page — your call, and it changes everybody's cook.",
-      "ACCOUNT_CLOSED": "Same as any other departure: the chain can be dealt again from the chain page if the hole matters.",
-      "REPORTED_PRIVATE": "Read the phrase, not the seat. Flagging it warns that chef about the app's guidelines and tells them that a second time at this dinner can end with you removing them.",
-      "REPORTED_FRIDGE": "Read the phrase, not the seat. Flagging it warns that chef about the app's guidelines and tells them that a second time at this dinner can end with you removing them.",
-      "REPORTED_PHOTO": "Flagging takes the photograph down and warns the chef who put it there. Not everything that gets reported is worth taking down.",
-      "ENTER_REQUEST": "You are shown their real name because nobody has taken a seat yet. The moment they are in, they are a pseudonym to you like everybody else.",
-      "LATE_ENTRY_CHAIN": "Nothing to do. You are being told because the chain changed shape after it was dealt.",
-      "CLOSED_CHAIN": "Nothing to do. You are being told because the chain changed shape after it was dealt.",
-      "ORFAN_MEAL": "Nothing to do, unless you would rather deal the chain again from the chain page.",
-      "ALLERGY_ALERT": "An allergen informs, it never refuses: nobody has to change their dish. Asking the table to say plainly what is in what they cook is the useful thing.",
-      "UNKNOWN": "Nothing can be done about it from here. Resolving it clears it from the bell."
+      "CANNOT_COOK": "Read the recipe: often one ingredient swapped is enough. You can tell the table below.",
+      "NO_BRIEF": "Look at the chain: maybe nobody writes for that seat.",
+      "DROPOUT": "Nothing to do. If needed, deal the chain again.",
+      "ACCOUNT_CLOSED": "Nothing to do. If needed, deal the chain again.",
+      "REPORTED_PRIVATE": "Read the phrase, not the seat. “Flag it” warns that chef.",
+      "REPORTED_FRIDGE": "Read the phrase, not the seat. “Flag it” warns that chef.",
+      "REPORTED_PHOTO": "“Flag it” removes the photo and warns whoever added it.",
+      "REPORTED_RECIPE": "The recipe has already reached its cook. If it is an insult, the chef is warned as on the fridge.",
+      "ENTER_REQUEST": "You see their real name until they are in.",
+      "LATE_ENTRY_CHAIN": "Nothing to do: this is just to let you know.",
+      "CLOSED_CHAIN": "Nothing to do: this is just to let you know.",
+      "ORFAN_MEAL": "Nothing to do, unless you want to deal the chain again.",
+      "ALLERGY_ALERT": "An allergen informs, it never forbids. Ask the table to say what is in their dish.",
+      "UNKNOWN": "Nothing can be done from here. “Resolved” takes it off the list."
     },
     "actions": {
       "postRecipeReview": "Tell the table a recipe is meant to be possible",
@@ -977,11 +985,13 @@
       "flag": "Flag it",
       "dontFlag": "Leave it",
       "accept": "Let them in",
-      "refuse": "Turn them away"
+      "refuse": "Turn them away",
+      "insult": "It is an insult",
+      "fine": "It is fine"
     },
     "confirm": {
       "flagTitle": "Flag this?",
-      "flagWhy": "That chef is told, in their own language, that this did not follow the app's guidelines — and that if it happens again at this dinner you can remove them from it. It appears on the dinner's page and they have to say they have read it. Nothing names whoever reported it."
+      "flagWhy": "That chef is told it broke the app’s rules. If it happens again, you can remove them from the dinner."
     },
     "errors": {
       "NOTICE_ALREADY_POSTED": "You said that in the fridge less than an hour ago. Give it time to be read."
@@ -1297,7 +1307,8 @@
           "heading": "Reporting",
           "body": [
             "Every message carries a flag. Reporting one sends it to the Executive Chef of that dinner — the person running it — and to nobody else. The reporter is never named to anybody.",
-            "The Executive Chef sees the phrase before they see which seat it came from, and can act without ever learning who wrote it."
+            "The Executive Chef sees the phrase before they see which seat it came from, and can act without ever learning who wrote it.",
+            "Recipes are checked too: if one contains a word from the vulgarity list, its writer is told before sending it. The recipe still reaches its cook, and the sentence holding that word goes to the Executive Chef, who decides whether it is an insult or fine."
           ]
         },
         {
@@ -1520,7 +1531,7 @@
     "seeAll_other": "See the whole book ({{count}} recipes)"
   },
   "moderation": {
-    "byPseudonym": "You are shown what was said before who said it, and every action here is about a seat rather than a person. That is deliberate: knowing the author first is how an opinion of somebody decides whether their message was out of line — and you do not need a name to warn a seat or to remove one.",
+    "byPseudonym": "You see what was said first, then which seat it came from. You do not need a name to warn or remove a seat.",
     "namesAreKnown": "This dinner is not undercover, so you already know who sits where. The actions below still address the seat, and the reveal below is still recorded — that is what makes it reviewable afterwards.",
     "fromSeat": "From {{name}}",
     "alreadyWarned": "already warned about this",
