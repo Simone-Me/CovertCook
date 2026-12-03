@@ -32,7 +32,7 @@ export function SharedMenu({
   shared: boolean
   /** A HOST dinner, read by its host: say so, so nobody quotes it at the table. */
   onlyYou?: boolean
-  /** How many dishes the table will end up with: chefs plus guests. */
+  /** How many dishes the table will end up with: one per chef, plus guests who sent theirs. */
   expected?: number
 }) {
   const { t } = useTranslation()

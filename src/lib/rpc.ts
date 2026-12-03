@@ -829,6 +829,8 @@ export async function updateRoundDetails(input: {
 export interface RoundProgress {
   total_players: number
   briefs_submitted: number
+  /** Started and not sent yet (0117). Guests' drafts are not counted. */
+  briefs_drafting: number
   briefs_due_at: string | null
   missing_sender_display_names: string[] | null
 }

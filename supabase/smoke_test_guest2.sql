@@ -97,6 +97,16 @@ select _as('00000000-0000-0000-0000-0000000001a5');
 select save_brief_draft(:'round_id'::uuid, 'Tiramisu', 'DESSERT', '[{"name":"mascarpone","quantity":250,"unit":"g"}]'::jsonb,
   'Whip the cream, layer with coffee-soaked biscuits and chill overnight.', null, 2, '8', 30, null, '{}', true);
 select * from get_menu_status(:'round_id'::uuid);
+
+\echo '--- the pass counts recipes against the 4 chefs, not 5 people (expect 4; 0117) ---'
+select total_players from get_round_progress(:'round_id'::uuid);
+
+\echo '--- a guest draft is not a recipe being written, a chef draft is (expect 0, then 1; 0118) ---'
+select briefs_drafting from get_round_progress(:'round_id'::uuid);
+select _as('00000000-0000-0000-0000-0000000001a2');
+select save_brief_draft(:'round_id'::uuid, 'Risotto', 'MAIN', '[{"name":"rice","quantity":300,"unit":"g"}]'::jsonb,
+  'Toast the rice, add stock a ladle at a time and stir until creamy.', null, 2, '8', 30, null, '{}', true);
+select briefs_drafting from get_round_progress(:'round_id'::uuid);
 reset role;
 select count(*) filter (where for_guest) as guest_courses, count(*) as all_courses
 from slots where round_id = :'round_id'::uuid;
