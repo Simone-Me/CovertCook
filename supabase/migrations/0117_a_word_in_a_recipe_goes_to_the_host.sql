@@ -266,20 +266,12 @@ grant execute on function get_host_alerts_detailed(uuid) to authenticated;
 -- every active member since 0007, and a guest writes for nobody (0116). A
 -- guest's dish counts once it is sent, on both sides of the fraction, so the
 -- count still reaches the whole.
---
--- It also says how many are being written: a recipe with a draft and nothing
--- sent yet. The pass draws those in yellow beside the sent ones in red. A
--- count, never who: the seats stay behind the reveal.
 -- ---------------------------------------------------------------------------
 
--- Dropped rather than replaced: it gains an OUT column.
-drop function if exists get_round_progress(uuid);
-
-create function get_round_progress(p_round_id uuid)
+create or replace function get_round_progress(p_round_id uuid)
 returns table (
   total_players int,
   briefs_submitted int,
-  briefs_drafting int,
   briefs_due_at timestamptz,
   missing_sender_display_names text[]
 )
@@ -307,12 +299,6 @@ begin
             and exists (select 1 from briefs b where b.pairing_id = p.id and b.status = 'SUBMITTED')),
       (select count(*)::int from briefs b join pairings p on p.id = b.pairing_id
         where p.round_id = p_round_id and p.assignment_version = v_round.assignment_version and b.status = 'SUBMITTED'),
-      (select count(*)::int from pairings p
-        where p.round_id = p_round_id and p.assignment_version = v_round.assignment_version
-          -- A guest's draft is not counted: their dish joins the total once sent.
-          and not p.is_self
-          and exists (select 1 from briefs b where b.pairing_id = p.id and b.status = 'DRAFT')
-          and not exists (select 1 from briefs b where b.pairing_id = p.id and b.status <> 'DRAFT')),
       v_round.briefs_due_at,
       case when v_round.anonymity = 'OPEN' then (
         select array_agg(pr.display_name) from pairings p
@@ -324,5 +310,3 @@ begin
       ) else null end;
 end;
 $$;
-
-grant execute on function get_round_progress(uuid) to authenticated;
