@@ -47,6 +47,7 @@ import {
   REMOVE_REQUIRES_CONFIRMATION,
   assignmentExists,
   generateAssignment,
+  getAssignmentState,
   clearAssignment,
   BRIEFS_EXIST,
   nextPhaseFor,
@@ -154,6 +155,14 @@ export function RoundHomePage() {
     queryKey: ['rounds', roundId, 'assignment-exists'],
     enabled: !!roundId && round?.status === 'LOCKED',
     queryFn: () => assignmentExists(roundId as string),
+  })
+
+  // Whether the roulette still matches the table, and what dealing again
+  // would cost — read before the host confirms, never after (0116).
+  const { data: assignmentState } = useQuery({
+    queryKey: ['rounds', roundId, 'assignment-state'],
+    enabled: !!roundId && round?.status === 'LOCKED' && round.host_id === profile?.id && !!hasAssignment,
+    queryFn: () => getAssignmentState(roundId as string),
   })
 
   const { data: pendingMembers } = useQuery({
@@ -474,6 +483,8 @@ export function RoundHomePage() {
           ? t('rounds.advanceError.tooFew')
           : raw.includes('generate an assignment')
             ? t('rounds.assignment.needed')
+            : raw.includes('CHAIN_OUT_OF_DATE')
+            ? t('rounds.assignment.stale')
             : slots
               ? t('rounds.advanceError.slots', { courses: slots[1], chefs: slots[2] })
               : raw || t('errors.generic'),
@@ -500,16 +511,29 @@ export function RoundHomePage() {
     }
   }
 
-  async function onGenerateAssignment() {
+  // A new roulette over recipes already started deletes them, so the caller
+  // passes discardBriefs only after the host has read how many (0116).
+  async function onGenerateAssignment(discardBriefs = false) {
     if (!roundId) return
     setError(null)
     setGenerating(true)
     try {
+      if (discardBriefs) await clearAssignment(roundId, true)
       await generateAssignment(roundId)
-      await queryClient.invalidateQueries({ queryKey: ['rounds', roundId, 'assignment-exists'] })
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('errors.generic'))
+      const raw = err instanceof Error ? err.message : ''
+      const slots = raw.match(/slot count \((\d+)\) must equal active player count \((\d+)\)/)
+      setError(
+        slots
+          ? t('rounds.advanceError.slots', { courses: slots[1], chefs: slots[2] })
+          : raw || t('errors.generic'),
+      )
     } finally {
+      // Only what the roulette changed: refreshing the whole round would
+      // fold the pass shut under the host's hand.
+      for (const key of ['assignment-exists', 'assignment-state', 'menu-status', 'slots']) {
+        await queryClient.invalidateQueries({ queryKey: ['rounds', roundId, key] })
+      }
       setGenerating(false)
     }
   }
@@ -1079,20 +1103,38 @@ export function RoundHomePage() {
           <div className="stack">
             <span className="pass__section-title">{t('rounds.assignment.title')}</span>
             <PassNote short={hasAssignment ? t('rounds.assignment.ready') : t('rounds.assignment.explain')} />
+            {/* The table changed after the roulette (a step back, a new
+                guest): said here, where the fix is, not only as a refusal
+                when the host tries to move on. */}
+            {assignmentState?.stale && (
+              <p className="error" style={{ margin: 0 }}>{t('rounds.assignment.stale')}</p>
+            )}
             {/* Re-rolling replaces everyone's pairing, so it asks first —
-                here, beside the button, not in a dialog over the page. */}
+                here, beside the button, not in a dialog over the page. With
+                recipes already started it says how many it deletes. */}
             {rerollAsk ? (
               <InlineConfirm
                 title={t('rounds.assignment.reroll')}
-                confirmLabel={t('rounds.assignment.reroll')}
+                confirmLabel={
+                  (assignmentState?.written ?? 0) > 0
+                    ? t('rounds.assignment.rerollDiscard')
+                    : t('rounds.assignment.reroll')
+                }
                 busy={generating}
                 onConfirm={() => {
                   setRerollAsk(false)
-                  onGenerateAssignment()
+                  onGenerateAssignment((assignmentState?.written ?? 0) > 0)
                 }}
                 onCancel={() => setRerollAsk(false)}
               >
-                <p className="confirmbox__why">{t('rounds.assignment.rerollConfirm')}</p>
+                <p className="confirmbox__why">
+                  {(assignmentState?.written ?? 0) > 0
+                    ? t('rounds.assignment.rerollLoses', {
+                        written: assignmentState?.written,
+                        senders: assignmentState?.senders,
+                      })
+                    : t('rounds.assignment.rerollConfirm')}
+                </p>
               </InlineConfirm>
             ) : (
             <button
@@ -1221,11 +1263,22 @@ export function RoundHomePage() {
           {open === 'chefs' && (
             <div className="stack">
               {(rosterCovered || canBeGuest || isHost) && (
-                <InfoCorner label={t('rounds.chefsInfo')} onOpenChange={setRemoveMode}>
+                <InfoCorner
+                  label={t('rounds.chefsInfo')}
+                  // Said beside the mark, so somebody who would rather come as
+                  // a guest sees that the choice is there without opening it.
+                  caption={canBeGuest ? t('rounds.guest.word') : undefined}
+                  onOpenChange={setRemoveMode}
+                >
                   {/* The Executive Chef always has the mark: it is where the
                       bananas are switched on, so a removal is never one stray
-                      tap away. */}
-                  {isHost && <p className="muted" style={{ margin: 0 }}>{t('rounds.removeHint')}</p>}
+                      tap away. Alone at the table there is nobody to remove,
+                      so it says what to do instead. */}
+                  {isHost && (
+                    <p className="muted" style={{ margin: 0 }}>
+                      {activeMembers.length > 1 ? t('rounds.removeHint') : t('rounds.removeHintAlone')}
+                    </p>
+                  )}
                   {rosterCovered && <p className="muted" style={{ margin: 0 }}>{t('rounds.rosterCovered')}</p>}
                   {/* The guest option, deliberately plain: a question in the
                       corner, not a banner. Only while sign-ups are open; after
@@ -1260,8 +1313,15 @@ export function RoundHomePage() {
                 // round, a SPY round read by its host, or a dinner that is
                 // over (0073). A pseudonym printed beside a name you already
                 // know is a second name to learn for nothing.
-                const name =
+                const shown =
                   pendingById.get(m.id)?.real_name ?? m.display_name ?? m.secret_name
+                // A guest is named the way a chef is, with "Guest" where
+                // "Chef" would be (Chef Saffron → Guest Saffron; Mario →
+                // Guest Mario): one list, one way of reading it, no label.
+                const name =
+                  shown && m.is_guest
+                    ? `${t('rounds.guest.word')} ${shown.replace(/^Chef\s+/, '')}`
+                    : shown
                 return (
                 <div key={m.id} className="row" style={{ flexWrap: 'wrap' }}>
                   {isHost && removeMode && m.approved && m.role !== 'HOST' && (
@@ -1277,6 +1337,7 @@ export function RoundHomePage() {
                     {isHost && m.removal_requested_at && (
                       <span className="chef-leaving">{t('rounds.leave.requested')}</span>
                     )}
+                    {!name && m.is_guest && <span>{t('rounds.guest.word')} </span>}
                     {name ? (
                       <span className={m.profile_id === profile?.id ? 'chef-you' : undefined}>
                         {name}
@@ -1286,9 +1347,7 @@ export function RoundHomePage() {
                          The bar covers a placeholder, as .redact requires. */
                       <span className="redact">{t('rounds.chefCovered')}</span>
                     )}
-                    {!m.approved && <span className="badge"> {t('rounds.pendingApproval')}</span>}
-                    {m.is_guest && <span className="badge"> {t('rounds.guest.badge')}</span>}
-                  </span>
+                    {!m.approved && <span className="badge"> {t('rounds.pendingApproval')}</span>}                  </span>
                   {isHost && !m.approved && (
                     <div className="row">
                       <button type="button" onClick={() => onApprove(m.id)}>

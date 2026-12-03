@@ -258,7 +258,10 @@
       "waitingForHost": "En attente que l'Executive Chef lance la roulette.",
       "explain": "Tout le monde est inscrit et la table est verrouillée. Lancez la roulette pour associer chaque chef à celui pour qui il cuisinera.",
       "clear": "Effacer l'attribution",
-      "clearBlocked": "Des recettes ont déjà été écrites, l'attribution ne peut donc pas être effacée : ce travail partirait avec elle."
+      "clearBlocked": "Des recettes ont déjà été écrites, l'attribution ne peut donc pas être effacée : ce travail partirait avec elle.",
+      "stale": "La table a changé après la roulette : relancez l'attribution avant de continuer.",
+      "rerollDiscard": "Relancer et supprimer les recettes",
+      "rerollLoses": "{{written}}/{{senders}} ont déjà commencé leur recette. Relancer supprime ce qu'ils ont écrit et refait tous les binômes."
     },
     "settings": {
       "title": "Paramètres du dîner",
@@ -419,8 +422,8 @@
       "composedAtLock": "Quels plats se décide une fois les inscriptions fermées — il en faut exactement un par chef, et jusque-là ce nombre bouge encore."
     },
     "guest": {
-      "badge": "invité",
-      "toggle": "Je ne veux pas cuisiner un plat choisi par quelqu'un d'autre. Je décide pour moi.",
+      "word": "Invité",
+      "toggle": "Je viens au dîner mais je ne cuisine pour personne : j'apporte quelque chose de mon choix.",
       "hint": "",
       "askLabel": "Ne pas cuisiner le plat de quelqu'un d'autre ?",
       "setupTitle": "Invités",
@@ -627,7 +630,8 @@
     "chefsInfo": "À propos de cette liste",
     "removeConfirmButton": "Confirmer le retrait",
     "removeFinal": "Retirer un chef est définitif. Cela ne peut pas être annulé d’ici.",
-    "removeHint": "Touchez une banane pour faire sortir un chef."
+    "removeHint": "Pour retirer un participant, touchez la banane à côté de son nom.",
+    "removeHintAlone": "Ajoutez un cuisinier pour remplir le dîner."
   },
   "briefs": {
     "editorTitle": "Le plat que vous demandez",

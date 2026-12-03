@@ -258,7 +258,10 @@
       "waitingForHost": "In attesa che l'Executive Chef faccia girare la roulette.",
       "explain": "Tutti sono iscritti e la tavola è chiusa. Fai girare la roulette per abbinare ogni chef a quello per cui cucinerà.",
       "clear": "Annulla l'assegnazione",
-      "clearBlocked": "Le ricette sono già state scritte, quindi l'assegnazione non si può annullare. Il loro lavoro andrebbe perso."
+      "clearBlocked": "Le ricette sono già state scritte, quindi l'assegnazione non si può annullare. Il loro lavoro andrebbe perso.",
+      "stale": "La tavola è cambiata dopo la roulette: rifai l'assegnazione prima di andare avanti.",
+      "rerollDiscard": "Rifai e cancella le ricette",
+      "rerollLoses": "{{written}}/{{senders}} hanno già iniziato a scrivere la ricetta. Rifare l'assegnazione cancella quello che hanno scritto e abbina tutti di nuovo."
     },
     "settings": {
       "title": "Impostazioni della cena",
@@ -419,8 +422,8 @@
       "composedAtLock": "Quali portate si decide quando le iscrizioni si chiudono — deve essercene esattamente una per chef, e fino ad allora quel numero continua a cambiare."
     },
     "guest": {
-      "badge": "ospite",
-      "toggle": "Non voglio cucinare un piatto deciso da qualcun altro. Decido io per me.",
+      "word": "Ospite",
+      "toggle": "Vengo alla cena ma non cucino per nessuno: porto io qualcosa.",
       "hint": "",
       "askLabel": "Non cucinare il piatto di qualcun altro?",
       "setupTitle": "Ospiti",
@@ -628,7 +631,8 @@
     "chefsInfo": "Su questa lista",
     "removeConfirmButton": "Conferma la rimozione",
     "removeFinal": "Rimuovere uno chef è definitivo. Da qui non si può annullare.",
-    "removeHint": "Tocca una banana per far uscire uno chef."
+    "removeHint": "Per togliere un partecipante, tocca la banana accanto al suo nome.",
+    "removeHintAlone": "Aggiungi un cuoco per popolare la cena."
   },
   "briefs": {
     "editorTitle": "Il piatto che stai chiedendo",

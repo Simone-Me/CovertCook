@@ -10,10 +10,13 @@ import { useState, type ReactNode } from 'react'
  */
 export function InfoCorner({
   label,
+  caption,
   children,
   onOpenChange,
 }: {
   label: string
+  /** A word printed beside the mark, for when what is behind it is a choice worth seeing ("Guest (?)"). */
+  caption?: string
   children: ReactNode
   /** Told when the explanation opens or closes, for a caller that shows more while it is open. */
   onOpenChange?: (open: boolean) => void
@@ -23,16 +26,17 @@ export function InfoCorner({
     <>
       <button
         type="button"
-        className="infocorner__btn"
+        className={caption ? 'infocorner__btn has-caption' : 'infocorner__btn'}
         aria-expanded={open}
-        aria-label={label}
+        aria-label={caption ? `${caption} — ${label}` : label}
         title={label}
         onClick={() => {
           setOpen(!open)
           onOpenChange?.(!open)
         }}
       >
-        ?
+        {caption && <span className="infocorner__caption">{caption}</span>}
+        <span className="infocorner__mark">?</span>
       </button>
       {open && <div className="infocorner__text stack">{children}</div>}
     </>

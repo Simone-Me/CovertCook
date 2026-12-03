@@ -60,7 +60,7 @@ select count(*) as links,
        count(*) filter (where sender_display_name = 'Eve' or cook_display_name = 'Eve') as eve_links
 from get_chain(:'round_id'::uuid);
 
-\echo '--- Eve has a self pairing on one of 5 slots (expect 1, 5) ---'
+\echo '--- Eve has no dish and no course until she writes one (expect 0, 4; 0116) ---'
 reset role;
 select count(*) filter (where is_self) as self_pairings,
        (select count(*) from slots where round_id = :'round_id'::uuid) as slots

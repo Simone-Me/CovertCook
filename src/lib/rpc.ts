@@ -787,6 +787,21 @@ export async function generateAssignment(roundId: string) {
   return unwrap<number>(res) // new assignment_version
 }
 
+export interface AssignmentState {
+  /** The chain no longer matches the table (somebody became a guest, joined or left after a step back). */
+  stale: boolean
+  /** How many in the current assignment have started a recipe: what a new roulette deletes. */
+  written: number
+  senders: number
+}
+
+/** Host only (0116). */
+export async function getAssignmentState(roundId: string) {
+  const res = await guardedRpc('get_assignment_state', { p_round_id: roundId })
+  const rows = unwrap<AssignmentState[]>(res)
+  return rows[0] ?? null
+}
+
 export async function assignmentExists(roundId: string) {
   const res = await guardedRpc('assignment_exists', { p_round_id: roundId })
   return unwrap<boolean>(res)
@@ -1886,6 +1901,8 @@ export async function getSlots(roundId: string) {
     .from('slots')
     .select('id,round_id,course')
     .eq('round_id', roundId)
+    // A guest's own course is not the menu's to compose (0116).
+    .eq('for_guest', false)
     .order('course')
   if (error) throw new Error(error.message)
   return (data ?? []) as SlotRow[]
