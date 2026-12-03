@@ -19,8 +19,10 @@ import {
   saveBriefDraft,
   submitBrief,
   notifyMyCook,
+  reportMyRecipeWord,
   type BriefIngredient,
 } from '../../lib/rpc'
+import { findProfanity, sentenceAround } from '../../lib/profanity'
 
 // Two ways to write a recipe, because there are two kinds of person here and
 // the form was built for only one of them.
@@ -323,6 +325,18 @@ export function BriefEditorPage() {
   }
   const complete = missing.length === 0
 
+  // A word the vulgarity list knows. It does not stop the recipe (0117): the
+  // writer is told it will be checked, the recipe goes, and the Executive
+  // Chef reads the sentence it sits in.
+  let rude: { word: string; sentence: string } | null = null
+  for (const text of [dishName, procedure, ...rows.map((r) => r.name)]) {
+    const word = findProfanity(text)
+    if (word) {
+      rude = { word, sentence: sentenceAround(text, word) }
+      break
+    }
+  }
+
   // Switching modes must not throw away what's already typed — the two
   // shapes hold the same list, so translate rather than reset.
   function switchMode(next: Mode) {
@@ -481,6 +495,7 @@ export function BriefEditorPage() {
     try {
       await save()
       await submitBrief(roundId)
+      if (rude) void reportMyRecipeWord(roundId, rude.word, rude.sentence).catch(() => {})
       // The recipe reaches its cook the instant it is submitted (0035), so the
       // notification belongs here rather than at the next phase change.
       void notifyMyCook(roundId)
@@ -783,14 +798,28 @@ export function BriefEditorPage() {
             </button>
           </div>
 
+          {/* The same error the top of the page shows, here where the button
+              that caused it is: a long form puts the top out of sight. */}
+          {error && !confirmingSubmit && <div className="error">{error}</div>}
+
           {confirmingSubmit && (
             <InlineConfirm
               title={t('briefs.submitConfirmTitle')}
-              confirmLabel={t('briefs.submitConfirmLabel')}
+              confirmLabel={rude ? t('briefs.wordCheck.ok') : t('briefs.submitConfirmLabel')}
+              cancelLabel={rude ? t('briefs.wordCheck.change') : undefined}
               busy={busy}
               onConfirm={onSubmit}
               onCancel={() => setConfirmingSubmit(false)}
+              // Said under the buttons as well as above: it is the one thing
+              // in this box that changes what pressing OK means.
+              below={
+                <>
+                  {rude && <p className="error" style={{ margin: '8px 0 0' }}>{t('briefs.wordCheck.why', { word: rude.word })}</p>}
+                  {error && <div className="error" style={{ marginTop: 8 }}>{error}</div>}
+                </>
+              }
             >
+              {rude && <p className="error" style={{ margin: 0 }}>{t('briefs.wordCheck.why', { word: rude.word })}</p>}
               <p className="confirmbox__why">{t('briefs.submitConfirmWhy')}</p>
               {/* Read it back before it goes. Not a preview of the page they
                   are already looking at — the three things that are about to

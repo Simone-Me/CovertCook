@@ -59,7 +59,12 @@ const EXTRA: Record<string, string[]> = {
 }
 
 // Rude somewhere, innocent on a menu.
-const KITCHEN_OK = new Set(['con', 'cul', 'bite', 'butt', 'tit', 'tits', 'cock', 'pinche', 'polla', 'fick', 'finocchio'])
+// "sale" is salt in Italian and "dirty" in French; a "râpe" is a grater, and
+// folds to the English word without its accent.
+const KITCHEN_OK = new Set([
+  'con', 'cul', 'bite', 'butt', 'tit', 'tits', 'cock', 'pinche', 'polla', 'fick', 'finocchio',
+  'sale', 'sales', 'rape', 'rapes',
+])
 
 const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', $: 's', '!': 'i' }
 
@@ -111,8 +116,37 @@ export function findProfanity(text: string): string | null {
     if (folded.length >= 3 && dict.has(folded)) return stripTrailingMarks(token) || token
   }
 
-  // Spaced-out evasions ("f u c k") are left to obscenity, below.
-  const hit = english.getAllMatches(text, true)[0]
-  if (hit) return text.slice(hit.startIndex, hit.endIndex + 1)
+  // Spaced-out evasions ("f u c k") are left to obscenity, below — except
+  // where what it matched is a whole kitchen word.
+  for (const hit of english.getAllMatches(text, true)) {
+    const found = text.slice(hit.startIndex, hit.endIndex + 1)
+    const word = wordAt(text, hit.startIndex, hit.endIndex + 1)
+    if (!KITCHEN_OK.has(plain(word))) return found
+  }
   return null
+}
+
+/** The whole word a match sits in, so "rapes" is judged as "rapes". */
+function wordAt(text: string, start: number, end: number): string {
+  let s = start
+  let e = end
+  while (s > 0 && /\p{L}/u.test(text[s - 1])) s--
+  while (e < text.length && /\p{L}/u.test(text[e])) e++
+  return text.slice(s, e)
+}
+
+/**
+ * The sentence that holds `word`, from full stop to full stop, so whoever
+ * judges it reads the word in its context. A line when there is no stop.
+ */
+export function sentenceAround(text: string, word: string): string {
+  const at = text.indexOf(word)
+  if (at < 0) return word
+  const stops = /[.!?\n]/
+  let s = at
+  while (s > 0 && !stops.test(text[s - 1])) s--
+  let e = at + word.length
+  while (e < text.length && !stops.test(text[e])) e++
+  if (e < text.length && text[e] !== '\n') e++
+  return text.slice(s, e).trim().slice(0, 500)
 }

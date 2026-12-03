@@ -19,6 +19,8 @@ export function InlineConfirm({
   title,
   children,
   confirmLabel,
+  cancelLabel,
+  below,
   busy = false,
   onConfirm,
   onCancel,
@@ -26,6 +28,9 @@ export function InlineConfirm({
   title: string
   children?: ReactNode
   confirmLabel?: string
+  cancelLabel?: string
+  /** Said again under the buttons, where the eye is when it decides. */
+  below?: ReactNode
   busy?: boolean
   onConfirm: () => void
   onCancel: () => void
@@ -40,9 +45,10 @@ export function InlineConfirm({
           {confirmLabel ?? t('actions.confirm')}
         </button>
         <button type="button" className="confirmbox__cancel" onClick={onCancel}>
-          {t('actions.cancel')}
+          {cancelLabel ?? t('actions.cancel')}
         </button>
       </div>
+      {below}
     </div>
   )
 }

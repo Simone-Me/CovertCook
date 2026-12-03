@@ -534,7 +534,7 @@
     "sharedMenu": {
       "title": "Déjà au menu",
       "nothingYet": "Rien n'a encore été envoyé.",
-      "why": "Les noms des plats seulement — jamais qui les a écrits ni qui les cuisine. C'est là pour éviter trois tiramisù à la même table.",
+      "why": "Pour éviter trois tiramisù à la même table.",
       "label": "Le menu pendant l'écriture des recettes",
       "HIDDEN": "Garder la surprise",
       "HIDDENHint": "Personne ne voit un plat avant le dîner.",
@@ -721,7 +721,7 @@
     "yours": "À vous",
     "sendFinal": "Envoyer — définitif",
     "submitConfirmTitle": "Envoyer cette recette ? Elle ne pourra plus être modifiée.",
-    "submitConfirmWhy": "Elle arrive chez votre cuisinier à l’instant où vous l’envoyez, et le formulaire se verrouille. Pas de correction, pas de retour en arrière, pas de deuxième version — relisez-la une fois avant d’appuyer.",
+    "submitConfirmWhy": "Elle arrive chez votre cuisinier à l’instant où vous l’envoyez, et le formulaire se verrouille. Relisez-la une fois avant d’appuyer.",
     "submitConfirmAllergen": "Il contient {{items}}, et quelqu’un à cette table a dit que cela compte pour lui. Le plat part tel quel — le Chef Exécutif est prévenu pour pouvoir l’annoncer, et une petite carte ira à côté du plat. Changez-le maintenant si vous préférez.",
     "summaryDish": "Plat : {{name}}",
     "summaryLink": "Un lien à suivre : {{url}}",
@@ -755,6 +755,11 @@
       "saved": "✏️ Brouillon enregistré",
       "local": "✏️ Brouillon gardé sur ce téléphone — il sera envoyé dès que la connexion revient",
       "sent": "✓ Envoyée à votre cuisinier"
+    },
+    "wordCheck": {
+      "why": "Cette recette contient « {{word}} ». Elle sera envoyée à l’Executive Chef pour vérification.",
+      "ok": "OK",
+      "change": "Non, je change les mots"
     }
   },
   "chat": {
@@ -934,6 +939,7 @@
       "REPORTED_PRIVATE": "Signalement — une phrase dans un fil privé",
       "REPORTED_FRIDGE": "Signalement — une phrase dans le frigo",
       "REPORTED_PHOTO": "Signalement — une photo",
+      "REPORTED_RECIPE": "Signalement — un mot dans une recette",
       "ENTER_REQUEST": "Quelqu’un est à la porte",
       "LATE_ENTRY_CHAIN": "Un retardataire est entré dans la chaîne",
       "CLOSED_CHAIN": "La chaîne a été refermée",
@@ -942,34 +948,36 @@
       "UNKNOWN": "Il s’est passé quelque chose"
     },
     "what": {
-      "CANNOT_COOK": "{{who}} a dit à {{counterpart}}, dans leur fil, qu’il n’arrive pas à cuisiner la recette reçue.",
-      "NO_BRIEF": "{{who}} dit que rien n’est arrivé de {{counterpart}} — aucune recette à cuisiner.",
-      "DROPOUT": "{{who}} a quitté ce dîner. Sa place est vide et il manque un maillon à la chaîne.",
-      "ACCOUNT_CLOSED": "{{who}} a fermé son compte CovertCook, ce qui emporte sa place à ce dîner.",
-      "REPORTED_PRIVATE": "Quelqu’un a signalé cette phrase, envoyée par {{who}} dans un fil privé.",
-      "REPORTED_FRIDGE": "Quelqu’un a signalé cette phrase, postée par {{who}} là où toute la table pouvait la lire.",
-      "REPORTED_PHOTO": "Quelqu’un a signalé la photo que {{who}} a mise dans l’album.",
-      "ENTER_REQUEST": "{{who}} demande une place à ce dîner, et attend votre réponse.",
-      "LATE_ENTRY_CHAIN": "{{who}} est arrivé après la distribution et a été inséré dans la chaîne, à côté de {{counterpart}}.",
-      "CLOSED_CHAIN": "Un retrait a cassé la chaîne et elle a été refermée : {{who}} écrit maintenant pour {{counterpart}}.",
-      "ORFAN_MEAL": "{{who}} a été retiré et la chaîne a gardé sa forme : {{dish}} — écrite par {{counterpart}} — n’a plus personne pour la cuisiner.",
-      "ALLERGY_ALERT": "{{dish}}, écrite pour {{who}}, contient quelque chose qu’il a déclaré.",
-      "UNKNOWN": "Il s’est passé quelque chose que cette version de l’application ne sait pas nommer."
+      "CANNOT_COOK": "{{who}} dit ne pas pouvoir cuisiner la recette de {{counterpart}}.",
+      "NO_BRIEF": "{{who}} n’a reçu aucune recette de {{counterpart}}.",
+      "DROPOUT": "{{who}} a quitté le dîner.",
+      "ACCOUNT_CLOSED": "{{who}} a fermé son compte et quitte le dîner.",
+      "REPORTED_PRIVATE": "Une phrase de {{who}} dans une conversation privée a été signalée.",
+      "REPORTED_FRIDGE": "Une phrase de {{who}} sur le frigo a été signalée.",
+      "REPORTED_PHOTO": "Une photo de {{who}} dans l’album a été signalée.",
+      "REPORTED_RECIPE": "La recette de {{who}} ({{dish}}) contient un mot à vérifier.",
+      "ENTER_REQUEST": "{{who}} demande à entrer.",
+      "LATE_ENTRY_CHAIN": "{{who}} est arrivé après la roulette et a rejoint la chaîne, à côté de {{counterpart}}.",
+      "CLOSED_CHAIN": "Après un départ, la chaîne a été refermée : {{who}} écrit maintenant pour {{counterpart}}.",
+      "ORFAN_MEAL": "{{who}} est parti : {{dish}}, écrit par {{counterpart}}, n’a plus de cuisinier.",
+      "ALLERGY_ALERT": "{{dish}}, pour {{who}}, contient quelque chose qu’il a déclaré.",
+      "UNKNOWN": "Il s’est passé quelque chose que cette version de l’app ne reconnaît pas."
     },
     "how": {
-      "CANNOT_COOK": "Lisez d’abord la recette. La plupart des plats se plient — un ingrédient remplacé, une étape sautée, une version trouvée en ligne. Le dire à la table, ci-dessous, suffit presque toujours : une recette ne se réécrit pas parce que quelqu’un préférerait cuisiner autre chose.",
-      "NO_BRIEF": "Regardez la chaîne : une place pour laquelle personne n’écrit est la cause habituelle. Le dire à la table, ci-dessous, les touche tous les deux d’un coup.",
-      "DROPOUT": "Rien n’est obligé d’arriver. Si le trou dans la chaîne compte plus que la place vide, elle peut être redistribuée depuis la page de la chaîne — c’est votre choix, et cela change le cuisinier de tout le monde.",
-      "ACCOUNT_CLOSED": "Comme n’importe quel départ : la chaîne peut être redistribuée depuis sa page si le trou compte.",
-      "REPORTED_PRIVATE": "Lisez la phrase, pas la place. La signaler avertit ce chef sur les règles de l’application et lui dit qu’une deuxième fois à ce dîner peut finir par son retrait.",
-      "REPORTED_FRIDGE": "Lisez la phrase, pas la place. La signaler avertit ce chef sur les règles de l’application et lui dit qu’une deuxième fois à ce dîner peut finir par son retrait.",
-      "REPORTED_PHOTO": "La signaler retire la photo et avertit le chef qui l’a mise. Tout ce qui est signalé ne mérite pas d’être retiré.",
-      "ENTER_REQUEST": "On vous montre son vrai nom parce que personne n’a encore pris place. Dès qu’il est entré, il devient un pseudonyme pour vous aussi.",
-      "LATE_ENTRY_CHAIN": "Rien à faire. On vous le dit parce que la chaîne a changé de forme après avoir été distribuée.",
-      "CLOSED_CHAIN": "Rien à faire. On vous le dit parce que la chaîne a changé de forme après avoir été distribuée.",
-      "ORFAN_MEAL": "Rien à faire, sauf si vous préférez redistribuer la chaîne depuis sa page.",
-      "ALLERGY_ALERT": "Un allergène informe, il ne refuse jamais : personne n’a à changer son plat. Demander à la table de dire clairement ce qu’il y a dedans, voilà ce qui sert.",
-      "UNKNOWN": "Rien ne peut être fait d’ici. La résoudre l’enlève de la cloche."
+      "CANNOT_COOK": "Lisez la recette : souvent, remplacer un ingrédient suffit. Vous pouvez le dire à la table ci-dessous.",
+      "NO_BRIEF": "Regardez la chaîne : personne n’écrit peut-être pour cette place.",
+      "DROPOUT": "Rien à faire. Si besoin, redistribuez la chaîne.",
+      "ACCOUNT_CLOSED": "Rien à faire. Si besoin, redistribuez la chaîne.",
+      "REPORTED_PRIVATE": "Lisez la phrase, pas la place. « Signaler » prévient ce chef.",
+      "REPORTED_FRIDGE": "Lisez la phrase, pas la place. « Signaler » prévient ce chef.",
+      "REPORTED_PHOTO": "« Signaler » retire la photo et prévient qui l’a ajoutée.",
+      "REPORTED_RECIPE": "La recette est déjà chez son cuisinier. Si c’est une insulte, le chef est prévenu comme sur le frigo.",
+      "ENTER_REQUEST": "Vous voyez son vrai nom tant qu’il n’est pas entré.",
+      "LATE_ENTRY_CHAIN": "Rien à faire : c’est juste pour vous informer.",
+      "CLOSED_CHAIN": "Rien à faire : c’est juste pour vous informer.",
+      "ORFAN_MEAL": "Rien à faire, sauf si vous voulez redistribuer la chaîne.",
+      "ALLERGY_ALERT": "Un allergène informe, il n’interdit jamais. Demandez à la table de dire ce qu’il y a dans son plat.",
+      "UNKNOWN": "Rien à faire d’ici. « Résolu » le retire de la liste."
     },
     "actions": {
       "postRecipeReview": "Dire à la table qu’une recette est censée être faisable",
@@ -977,11 +985,13 @@
       "flag": "Signaler",
       "dontFlag": "Laisser passer",
       "accept": "Le faire entrer",
-      "refuse": "Refuser"
+      "refuse": "Refuser",
+      "insult": "C’est une insulte",
+      "fine": "C’est correct"
     },
     "confirm": {
       "flagTitle": "Signaler ceci ?",
-      "flagWhy": "Ce chef est prévenu, dans sa langue, que cela ne suit pas les règles de l’application — et que si cela se reproduit à ce dîner vous pouvez l’en retirer. Cela apparaît sur la page du dîner et il doit dire qu’il l’a lu. Rien ne nomme celui qui a signalé."
+      "flagWhy": "Ce chef est prévenu qu’il n’a pas respecté les règles de l’app. Si cela se reproduit, vous pouvez le retirer du dîner."
     },
     "errors": {
       "NOTICE_ALREADY_POSTED": "Vous l’avez dit dans le frigo il y a moins d’une heure. Laissez-lui le temps d’être lu."
@@ -1297,7 +1307,8 @@
           "heading": "Signaler",
           "body": [
             "Chaque message porte un drapeau. Le signaler l’envoie au Chef exécutif de ce dîner — la personne qui l’organise — et à personne d’autre. Celui qui signale n’est jamais nommé.",
-            "Le Chef exécutif voit la phrase avant de voir de quelle place elle vient, et peut agir sans jamais apprendre qui l’a écrite."
+            "Le Chef exécutif voit la phrase avant de voir de quelle place elle vient, et peut agir sans jamais apprendre qui l’a écrite.",
+            "Les recettes sont aussi vérifiées : si l’une contient un mot de la liste des vulgarités, son auteur est prévenu avant de l’envoyer. La recette arrive quand même chez son cuisinier, et la phrase qui contient ce mot va au Chef exécutif, qui décide si c’est une insulte ou si c’est correct."
           ]
         },
         {
@@ -1520,7 +1531,7 @@
     "seeAll_other": "Voir tout le carnet ({{count}} recettes)"
   },
   "moderation": {
-    "byPseudonym": "Vous voyez ce qui a été dit avant de savoir qui l’a dit, et chaque action ici vise une place à table plutôt qu’une personne. C’est voulu : connaître l’auteur d’abord, c’est laisser l’idée qu’on se fait de quelqu’un décider si son message était déplacé — et aucun nom n’est nécessaire pour avertir une place ou la retirer.",
+    "byPseudonym": "Vous voyez d’abord ce qui a été dit, puis de quelle place. Pas besoin d’un nom pour avertir ou retirer une place.",
     "namesAreKnown": "Ce dîner n’est pas à couvert : vous savez déjà qui est où. Les actions ci-dessous visent quand même la place, et le dévoilement reste enregistré — c’est ce qui le rend vérifiable après coup.",
     "fromSeat": "De {{name}}",
     "alreadyWarned": "déjà averti à ce sujet",
