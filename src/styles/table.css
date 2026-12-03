@@ -1975,6 +1975,15 @@
   transition: width 0.4s ease;
 }
 
+/* Sent, then the drafts in yellow (0117). */
+.meter--split {
+  display: flex;
+}
+
+.meter__fill--draft {
+  background: #e9b949;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .meter__fill {
     transition: none;

@@ -837,8 +837,10 @@ export function RoundHomePage() {
         {round.status === 'ASSIGNED' && progress && (
           <div className="stack">
             <span className="pass__section-title">{t('rounds.actions.writing')}</span>
+            {/* Sent in the usual colour, and after it, in yellow, the recipes
+                being written: one look says whether the table is moving (0117). */}
             <div
-              className="meter"
+              className="meter meter--split"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={progress.total_players}
@@ -848,6 +850,12 @@ export function RoundHomePage() {
                 className="meter__fill"
                 style={{
                   width: `${progress.total_players ? (progress.briefs_submitted / progress.total_players) * 100 : 0}%`,
+                }}
+              />
+              <span
+                className="meter__fill meter__fill--draft"
+                style={{
+                  width: `${progress.total_players ? (progress.briefs_drafting / progress.total_players) * 100 : 0}%`,
                 }}
               />
             </div>
@@ -1435,6 +1443,9 @@ export function RoundHomePage() {
             icon={<Icon name="menu" />}
             name={t('rounds.drawers.menu')}
             meta={t('rounds.drawers.menuMeta')}
+            // The Executive Chef's count of dishes sent, where a notification
+            // would sit: "1/7" (0117).
+            badge={isHost && progress ? `${progress.briefs_submitted}/${progress.total_players}` : undefined}
             tilt={3}
             hostOnly={round.menu_visibility === 'HOST'}
             onOpen={() => toggle('menu')}
@@ -1444,7 +1455,8 @@ export function RoundHomePage() {
                 roundId={roundId}
                 shared
                 onlyYou={round.menu_visibility === 'HOST'}
-                expected={activeApprovedCount}
+                // One dish per chef, and a guest's once it is sent (0117).
+                expected={progress?.total_players ?? activeApprovedCount - guestCount}
               />
             )}
           </Envelope>
