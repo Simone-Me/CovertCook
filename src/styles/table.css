@@ -4173,6 +4173,43 @@
   padding-right: 30px;
 }
 
+/* A word beside the mark ("Guest (?)"): the bubble stays the same bubble,
+   the word sits on the paper next to it. */
+.infocorner__btn.has-caption {
+  width: auto;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font-size: 13px;
+}
+
+.infocorner__btn.has-caption .infocorner__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--env-edge);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  font-size: 12px;
+}
+
+.infocorner__btn.has-caption:hover .infocorner__mark,
+.infocorner__btn.has-caption[aria-expanded='true'] .infocorner__mark {
+  border-color: var(--accent);
+}
+
+/* The open text starts under the wider corner rather than beside it. */
+.infocorner__btn.has-caption + .infocorner__text {
+  padding-right: 0;
+  margin-top: 26px;
+}
+
 /* The confirmation under a roster row takes the whole row. */
 .chef-remove-panel {
   flex: 0 0 100%;

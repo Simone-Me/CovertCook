@@ -4,6 +4,7 @@ Short, by month. Details are in git history. All migrations up to `0115` are in
 production.
 
 ## 2026-12
+- Guests are not a course: the menu counts chefs only, a guest's dish appears when they write it, an outdated chain must be re-rolled (shows how many recipes it deletes); "Guest (?)" beside the chefs' bubble, "Guest Saffron" instead of a label (`0116`, not yet in production).
 - Full-screen Fridge shows only the inside, cropped to the screen; locked drawers dimmed as before, reason turns large and black on tap.
 - New watercolour Fridge picture that fills the chat edges; locked drawers show their reason and enlarge it on tap.
 - Fixed the dinner list failing for everyone (`0115`).

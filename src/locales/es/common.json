@@ -258,7 +258,10 @@
       "waitingForHost": "Esperando a que el Executive Chef haga girar la ruleta.",
       "explain": "Todos están inscritos y la mesa está cerrada. Haz girar la ruleta para emparejar a cada chef con aquel para quien cocinará.",
       "clear": "Anular la asignación",
-      "clearBlocked": "Las recetas ya están escritas, así que la asignación no se puede anular. Su trabajo se perdería."
+      "clearBlocked": "Las recetas ya están escritas, así que la asignación no se puede anular. Su trabajo se perdería.",
+      "stale": "La mesa cambió después de la ruleta: repite la asignación antes de seguir.",
+      "rerollDiscard": "Repetir y borrar las recetas",
+      "rerollLoses": "{{written}}/{{senders}} ya empezaron su receta. Repetir borra lo que escribieron y empareja a todos de nuevo."
     },
     "settings": {
       "title": "Ajustes de la cena",
@@ -419,8 +422,8 @@
       "composedAtLock": "Qué platos se decide cuando se cierran las inscripciones — tiene que haber exactamente uno por chef, y hasta entonces ese número sigue cambiando."
     },
     "guest": {
-      "badge": "invitado",
-      "toggle": "No quiero cocinar un plato decidido por otra persona. Decido yo por mí.",
+      "word": "Invitado",
+      "toggle": "Voy a la cena pero no cocino para nadie: llevo algo elegido por mí.",
       "hint": "",
       "askLabel": "¿No cocinar el plato de otra persona?",
       "setupTitle": "Invitados",
@@ -628,7 +631,8 @@
     "chefsInfo": "Sobre esta lista",
     "removeConfirmButton": "Confirmar la retirada",
     "removeFinal": "Retirar a un chef es definitivo. No se puede deshacer desde aquí.",
-    "removeHint": "Toca una banana para dejar salir a un chef."
+    "removeHint": "Para quitar a un participante, toca la banana junto a su nombre.",
+    "removeHintAlone": "Añade un cocinero para llenar la cena."
   },
   "briefs": {
     "editorTitle": "El plato que estás pidiendo",

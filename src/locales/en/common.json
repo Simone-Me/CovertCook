@@ -258,7 +258,10 @@
       "waitingForHost": "Waiting for the Executive Chef to spin the roulette.",
       "explain": "Everyone is signed up and the table is locked. Spin the roulette to pair each chef with the one they will cook for.",
       "clear": "Clear the assignment",
-      "clearBlocked": "Recipes have already been written, so the assignment cannot be cleared. Their work would go with it."
+      "clearBlocked": "Recipes have already been written, so the assignment cannot be cleared. Their work would go with it.",
+      "stale": "The table changed after the roulette: re-roll the assignment before moving on.",
+      "rerollDiscard": "Re-roll and delete the recipes",
+      "rerollLoses": "{{written}}/{{senders}} have already started their recipe. Re-rolling deletes what they wrote and pairs everyone again."
     },
     "settings": {
       "title": "Round settings",
@@ -419,8 +422,8 @@
       "composedAtLock": "Which courses gets decided once sign-ups close — there has to be exactly one per chef, and until then that number is still moving."
     },
     "guest": {
-      "badge": "guest",
-      "toggle": "I don't want to cook a dish decided by someone else. I decide for myself.",
+      "word": "Guest",
+      "toggle": "I'm coming to the dinner but not cooking for anyone: I'll bring something of my own.",
       "hint": "",
       "askLabel": "Not cooking someone else's dish?",
       "setupTitle": "Guests",
@@ -627,7 +630,8 @@
     "chefsInfo": "About this list",
     "removeConfirmButton": "Confirm removal",
     "removeFinal": "Removing a chef is final. It cannot be undone from here.",
-    "removeHint": "Tap a banana to let a chef out."
+    "removeHint": "To remove a participant, tap the banana next to their name.",
+    "removeHintAlone": "Add a cook to fill the dinner."
   },
   "briefs": {
     "editorTitle": "The dish you are asking for",
