@@ -3,12 +3,18 @@ import { findProfanity, sentenceAround } from '../src/lib/profanity'
 
 describe('findProfanity', () => {
   // Words a recipe needs, rude only in some other language.
-  it.each(['sale', 'gros sel salé', 'la râpe', 'les râpes', 'two rapes (graters)', 'chili con carne', 'farine'])(
-    'lets the kitchen word through: %s',
-    (text) => {
-      expect(findProfanity(text)).toBeNull()
-    },
-  )
+  // Judged in the writer's language (0120).
+  it.each([
+    ['sale', 'it'],
+    ['gros sel salé', 'fr'],
+    ['la râpe', 'fr'],
+    ['les râpes', 'fr'],
+    ['cime di rape', 'it'],
+    ['chili con carne', 'en'],
+    ['farine', 'fr'],
+  ])('lets the kitchen word through: %s (%s)', (text, locale) => {
+    expect(findProfanity(text, { locale })).toBeNull()
+  })
 
   it('still finds the plainly abusive word', () => {
     expect(findProfanity('che stronzo questo cuoco')).toBe('stronzo')
