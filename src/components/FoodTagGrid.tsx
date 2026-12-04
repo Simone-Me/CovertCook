@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { foodIconSrc, OTHER_CODE, type FoodTag } from '../lib/foodTags'
 
@@ -84,7 +85,13 @@ export function FoodTagGrid({
       )}
 
       {onOtherAdd && selected.includes(OTHER_CODE) && (
-        <OtherField onAdd={onOtherAdd} placeholder={t(`${namespace}.otherPlaceholder`)} />
+        <OtherField
+          // Twice the same word is one allergy, and two equal list keys.
+          onAdd={(v) => {
+            if (!otherValues.some((x) => x.toLowerCase() === v.toLowerCase())) onOtherAdd(v)
+          }}
+          placeholder={t(`${namespace}.otherPlaceholder`)}
+        />
       )}
     </div>
   )
@@ -92,20 +99,40 @@ export function FoodTagGrid({
 
 function OtherField({ onAdd, placeholder }: { onAdd: (value: string) => void; placeholder: string }) {
   const { t } = useTranslation()
+  const [value, setValue] = useState('')
+
+  // Not a <form>. This grid also sits inside the sign-up form, and a form
+  // inside a form is not a thing HTML has: "Add" and Enter went to the
+  // sign-up instead, which moved on (or complained) and never kept what was
+  // typed. A plain row, with Enter caught here, behaves the same everywhere.
+  function add() {
+    const trimmed = value.trim()
+    if (!trimmed) return
+    onAdd(trimmed)
+    setValue('')
+  }
+
   return (
-    <form
-      className="row"
-      onSubmit={(e) => {
-        e.preventDefault()
-        const input = e.currentTarget.elements.namedItem('other') as HTMLInputElement
-        const value = input.value.trim()
-        if (!value) return
-        onAdd(value)
-        input.value = ''
-      }}
-    >
-      <input name="other" maxLength={80} placeholder={placeholder} />
-      <button type="submit">{t('actions.add')}</button>
-    </form>
+    <div className="row">
+      <input
+        name="other"
+        maxLength={80}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        // Typed and then straight on to "Next": kept, not dropped in silence.
+        onBlur={add}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault()
+            add()
+          }
+        }}
+      />
+      <button type="button" onClick={add}>
+        {t('actions.add')}
+      </button>
+    </div>
   )
 }

@@ -4,6 +4,9 @@ Short, by month. Details are in git history. All migrations up to `0118` are in
 production.
 
 ## 2026-12
+- Opening a dinner's link again takes a chef who is already seated straight into the dinner (home if it is archived or cancelled), instead of "this code can't be used".
+- Sign-up: a typed allergy under "Other" is kept (Enter, "Add" or leaving the field); before, it submitted the sign-up form instead.
+- Messages envelope shows the red count of new messages (chef + Fridge) beside the icon.
 - Chefs drawer: with the info mark open, the Executive Chef sees the real names of everyone at the table, in random order, under the covered seats.
 - Fridge opens at the last line, or at a "New messages" rule above the first unseen one; after posting it scrolls to your line (`0121`).
 - Vulgarity check judges ambiguous words in the writer's language ("râpes" fine in French, "sale" fine in Italian, "sale" flagged in French but not "salé"); a flagged recipe word reaches the Executive Chef as the sentence alone, without seat name or dish; "It is fine" lets that word through for the rest of the dinner; the warning shows once, under the buttons (`0120`).

@@ -1,14 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { joinRound, notifyHostOfArrival } from '../../lib/rpc'
 import { BackToTable } from '../../components/BackToTable'
 import { takeJoinCode } from '../../lib/pendingJoin'
+import { useAuth } from '../../lib/auth'
+import { useMyRounds } from './hooks'
+import { seatBehindCode } from './seatBehindCode'
 
 export function JoinRoundPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  const { profile } = useAuth()
+  const { data: myRounds, isLoading: myRoundsLoading } = useMyRounds(profile?.id)
 
   // Either the link carried it, or it survived a sign-up round-trip in
   // sessionStorage (see src/lib/pendingJoin.ts). Read once, on mount, so a
@@ -34,12 +39,24 @@ export function JoinRoundPage() {
   // same message a second time.
   const [done, setDone] = useState(false)
 
+  // Already seated at the dinner the link names: straight in, no question.
+  const seatPath = knownCode ? seatBehindCode(myRounds, knownCode) : null
+  useEffect(() => {
+    if (seatPath) navigate(seatPath, { replace: true })
+  }, [seatPath, navigate])
+
   async function onSubmit(e?: React.FormEvent) {
     e?.preventDefault()
     setError(null)
     setSubmitting(true)
     try {
       const normalizedCode = code.trim().toUpperCase()
+      // Typed by hand rather than followed from a link: same answer.
+      const seat = seatBehindCode(myRounds, normalizedCode)
+      if (seat) {
+        navigate(seat, { replace: true })
+        return
+      }
       const memberId = await joinRound({ code: normalizedCode })
       // The Executive Chef is the only person who can act on a request, and
       // they are running the evening in their head rather than refreshing a
@@ -65,6 +82,12 @@ export function JoinRoundPage() {
     } finally {
       setSubmitting(false)
     }
+  }
+
+  // Until we know whether the link leads to a seat you already have, show
+  // nothing rather than a question that is about to disappear.
+  if (knownCode && (myRoundsLoading || seatPath)) {
+    return <div className="stack sheet" aria-busy="true" />
   }
 
   return (

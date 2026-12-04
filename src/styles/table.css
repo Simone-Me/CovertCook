@@ -2345,6 +2345,9 @@
 
 /* A pip holding a picture needs no fill behind it — the icon is the mark. */
 .env__pip:has(.icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 0;
   background: none;
 }
