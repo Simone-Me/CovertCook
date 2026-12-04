@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../lib/auth'
 import { useRound } from './hooks'
 import {
+  allowRecipeWord,
   approveMember,
   getHostAlertsDetailed,
   hidePhoto,
@@ -276,9 +277,15 @@ function AlertCard({ roundId, alert }: { roundId: string; alert: HostAlertDetail
             </InlineConfirm>
           ) : (
             <div className="row" style={{ flexWrap: 'wrap' }}>
-              {(alert.alert_type === 'CANNOT_COOK' || alert.alert_type === 'NO_BRIEF') && (
+              {alert.alert_type === 'CANNOT_COOK' && (
                 <button type="button" className="secondary" disabled={busy} onClick={() => say('HOST_RECIPE_REVIEW')}>
                   {t('alerts.actions.postRecipeReview')}
+                </button>
+              )}
+
+              {alert.alert_type === 'NO_BRIEF' && (
+                <button type="button" className="secondary" disabled={busy} onClick={() => say('HOST_MISSING_RECIPE')}>
+                  {t('alerts.actions.postMissingRecipe')}
                 </button>
               )}
 
@@ -318,7 +325,13 @@ function AlertCard({ roundId, alert }: { roundId: string; alert: HostAlertDetail
 
               {/* Small, and last. Resolving is not an achievement — it is the
                   host saying they have read this and it is over. */}
-              <button type="button" className="pillbtn" disabled={busy} onClick={resolve}>
+              <button
+                type="button"
+                className="pillbtn"
+                disabled={busy}
+                // "It is fine" also lets the word through for this dinner (0120).
+                onClick={recipeWord ? () => run(() => allowRecipeWord(alert.alert_id)) : resolve}
+              >
                 {recipeWord ? t('alerts.actions.fine') : reported ? t('alerts.actions.dontFlag') : t('alerts.resolve')}
               </button>
             </div>

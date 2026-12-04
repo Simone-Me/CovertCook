@@ -21,7 +21,9 @@ const NOT_PROSE = /token|password|endpoint|p256dh|auth|code|email|locale|_id$|^p
 
 function firstProfanity(value: unknown, key = ''): string | null {
   if (typeof value === 'string') {
-    return NOT_PROSE.test(key) ? null : findProfanity(value)
+    // Judged in the writer's own language: "râpe" is a grater to a French
+    // cook, "sale" is salt to an Italian one.
+    return NOT_PROSE.test(key) ? null : findProfanity(value, { locale: i18n.language })
   }
   if (Array.isArray(value)) {
     for (const v of value) {
@@ -1459,9 +1461,43 @@ export async function getHostAlertsDetailed(roundId: string) {
   return unwrap<HostAlertDetail[]>(res)
 }
 
-/** The two things the Executive Chef can say to the whole table (0080). Fixed
- *  keys rather than a phrase id: a button means one thing. */
-export type HostNotice = 'HOST_RECIPE_REVIEW' | 'HOST_ALLERGEN_CARE'
+/** The ready-made things the Executive Chef can say to the whole table (0080,
+ *  0119). Keys rather than a phrase id: a button means one thing. */
+export type HostNotice =
+  | 'HOST_RECIPE_REVIEW'
+  | 'HOST_ALLERGEN_CARE'
+  | 'HOST_MISSING_RECIPE'
+  | 'HOST_LEFTOVER_BOX'
+  | 'HOST_PLATE_WARMER'
+  | 'HOST_DISH_READY'
+  | 'HOST_ON_TIME'
+
+export interface HostNoticeOption {
+  template_key: HostNotice
+  body: string
+}
+
+/** The host's ready-made notices, in the reader's language (0119). Not secret:
+ *  post_host_notice is what keeps anybody else from posting them. */
+export async function getHostNotices(locale: string) {
+  const { data, error } = await supabase
+    .from('message_templates')
+    .select('template_key,body')
+    .eq('locale', locale)
+    .eq('active', true)
+    .eq('host_only', true)
+    .eq('category', 'BOARD')
+    .order('template_key')
+  if (error) throw new Error(error.message)
+  return (data ?? []) as HostNoticeOption[]
+}
+
+/** A typed line signed as the Executive Chef (0119). Allowed even where free
+ *  text is off for the seats; vulgar words are refused before it leaves. */
+export async function postHostFreeNotice(roundId: string, body: string) {
+  const res = await guardedRpc('post_host_free_notice', { p_round_id: roundId, p_body: body })
+  return unwrap(res)
+}
 
 /** Raised when the same notice is already an hour old or less. A double press
  *  should not read as the host shouting. */
@@ -1864,6 +1900,19 @@ export async function listMyBlocks() {
   return unwrap<BlockedUser[]>(res)
 }
 
+/** "It is fine" on a word in a recipe: the word passes for this dinner from
+ *  now on, and the alert is closed (0120). */
+export async function allowRecipeWord(alertId: string) {
+  const res = await supabase.rpc('allow_recipe_word', { p_alert_id: alertId })
+  return unwrap(res)
+}
+
+/** Words this dinner's Executive Chef judged fine in a recipe (0120). */
+export async function getRoundAllowedWords(roundId: string) {
+  const res = await supabase.rpc('get_round_allowed_words', { p_round_id: roundId })
+  return unwrap<string[]>(res) ?? []
+}
+
 export async function resolveHostAlert(alertId: string) {
   const { error } = await supabase.from('host_alerts').update({ resolved_at: new Date().toISOString() }).eq('id', alertId)
   if (error) throw new Error(error.message)
@@ -2167,6 +2216,9 @@ export interface BoardMessage {
   // nothing to block, because the host is not a seat.
   author_member_id: string | null
   from_host: boolean
+  /** Written by somebody else since this seat last opened the fridge (0121).
+   *  A boolean rather than a time: no timestamps on anonymous content. */
+  is_new?: boolean
 }
 
 export async function getBoard(roundId: string) {

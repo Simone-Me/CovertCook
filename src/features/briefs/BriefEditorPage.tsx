@@ -20,6 +20,7 @@ import {
   submitBrief,
   notifyMyCook,
   reportMyRecipeWord,
+  getRoundAllowedWords,
   type BriefIngredient,
 } from '../../lib/rpc'
 import { findProfanity, sentenceAround } from '../../lib/profanity'
@@ -118,10 +119,17 @@ function snapshot(d: LocalDraft) {
 }
 
 export function BriefEditorPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { roundId } = useParams()
 
   const { data: round, isLoading: roundLoading } = useRound(roundId)
+  // Words this dinner's Executive Chef already judged fine (0120): not asked again.
+  const { data: allowedWords } = useQuery({
+    queryKey: ['rounds', roundId, 'allowed-words'],
+    enabled: !!roundId,
+    queryFn: () => getRoundAllowedWords(roundId as string),
+    staleTime: 60 * 1000,
+  })
   // The thread this writer owes — read here as well as inside FilRougeLine so
   // the dish suggestions below know which country was drawn. One query key,
   // so react-query serves both from the same fetch.
@@ -330,7 +338,8 @@ export function BriefEditorPage() {
   // Chef reads the sentence it sits in.
   let rude: { word: string; sentence: string } | null = null
   for (const text of [dishName, procedure, ...rows.map((r) => r.name)]) {
-    const word = findProfanity(text)
+    // In the writer's language, minus what this dinner already allows.
+    const word = findProfanity(text, { locale: i18n.language, allowed: allowedWords })
     if (word) {
       rude = { word, sentence: sentenceAround(text, word) }
       break
@@ -810,8 +819,8 @@ export function BriefEditorPage() {
               busy={busy}
               onConfirm={onSubmit}
               onCancel={() => setConfirmingSubmit(false)}
-              // Said under the buttons as well as above: it is the one thing
-              // in this box that changes what pressing OK means.
+              // Said once, under the buttons: it is the one thing in this box
+              // that changes what pressing OK means.
               below={
                 <>
                   {rude && <p className="error" style={{ margin: '8px 0 0' }}>{t('briefs.wordCheck.why', { word: rude.word })}</p>}
@@ -819,7 +828,6 @@ export function BriefEditorPage() {
                 </>
               }
             >
-              {rude && <p className="error" style={{ margin: 0 }}>{t('briefs.wordCheck.why', { word: rude.word })}</p>}
               <p className="confirmbox__why">{t('briefs.submitConfirmWhy')}</p>
               {/* Read it back before it goes. Not a preview of the page they
                   are already looking at — the three things that are about to

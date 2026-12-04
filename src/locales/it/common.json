@@ -956,7 +956,7 @@
       "REPORTED_PRIVATE": "Segnalata una frase di {{who}} in una conversazione privata.",
       "REPORTED_FRIDGE": "Segnalata una frase di {{who}} nel frigo.",
       "REPORTED_PHOTO": "Segnalata una foto di {{who}} nell'album.",
-      "REPORTED_RECIPE": "La ricetta di {{who}} ({{dish}}) contiene una parola da controllare.",
+      "REPORTED_RECIPE": "Una ricetta contiene una parola da controllare. Giudica solo la frase.",
       "ENTER_REQUEST": "{{who}} chiede di entrare.",
       "LATE_ENTRY_CHAIN": "{{who}} è arrivato dopo la roulette ed è entrato nella catena, accanto a {{counterpart}}.",
       "CLOSED_CHAIN": "Dopo un'uscita la catena è stata richiusa: ora {{who}} scrive per {{counterpart}}.",
@@ -972,7 +972,7 @@
       "REPORTED_PRIVATE": "Leggi la frase, non il posto. «Segnala» avvisa quello chef.",
       "REPORTED_FRIDGE": "Leggi la frase, non il posto. «Segnala» avvisa quello chef.",
       "REPORTED_PHOTO": "«Segnala» toglie la foto e avvisa chi l'ha messa.",
-      "REPORTED_RECIPE": "La ricetta è già arrivata al cuoco. Se è un insulto, lo chef viene avvisato come nel frigo.",
+      "REPORTED_RECIPE": "Se è un insulto, chi l’ha scritta viene avvisato come nel frigo. “Va bene” lascia passare questa parola per il resto della cena.",
       "ENTER_REQUEST": "Vedi il suo vero nome finché non entra.",
       "LATE_ENTRY_CHAIN": "Niente da fare: è solo per informarti.",
       "CLOSED_CHAIN": "Niente da fare: è solo per informarti.",
@@ -981,14 +981,15 @@
       "UNKNOWN": "Da qui non si può fare nulla. «Risolto» lo toglie dalla lista."
     },
     "actions": {
-      "postRecipeReview": "Dì alla tavola che una ricetta è pensata per essere fattibile",
-      "postAllergenCare": "Dì alla tavola di dire cosa c'è nel proprio piatto",
+      "postRecipeReview": "Ricorda che le ricette si possono adattare",
+      "postAllergenCare": "Chiedi di dire cosa c’è nei piatti",
       "flag": "Segnala",
       "dontFlag": "Lascia stare",
       "accept": "Fallo entrare",
       "refuse": "Respingilo",
       "insult": "È un insulto",
-      "fine": "Va bene"
+      "fine": "Va bene",
+      "postMissingRecipe": "Sollecita l’invio delle ricette"
     },
     "confirm": {
       "flagTitle": "Segnalare questo?",
@@ -1056,13 +1057,22 @@
       "VALUE_TOO_LONG": "È troppo lungo per lo sportello di un frigo.",
       "FREE_TEXT_OFF": "In questa cena il testo libero è spento.",
       "EMPTY_MESSAGE": "Il messaggio è vuoto.",
-      "MESSAGE_TOO_LONG": "Massimo 280 caratteri."
+      "MESSAGE_TOO_LONG": "Massimo 280 caratteri.",
+      "ROUND_FROZEN": "Questa cena è chiusa."
     },
     "delete": "Cancella (Executive Chef)",
     "openFull": "Schermo intero",
     "closeFull": "Chiudi lo schermo intero",
     "freePlaceholder": "Scrivi al tavolo…",
-    "freeReplyPlaceholder": "Rispondi…"
+    "freeReplyPlaceholder": "Rispondi…",
+    "host": {
+      "open": "Scrivi come Executive Chef",
+      "title": "Scrivi come Executive Chef",
+      "help": "Tutti lo vedono nel frigo, firmato “Executive Chef”. Scegline uno o scrivi il tuo.",
+      "placeholder": "Il tuo messaggio a tutto il tavolo…",
+      "sent": "Inviato a tutto il tavolo."
+    },
+    "newMessages": "Nuovi messaggi"
   },
   "pro": {
     "badge": "Crème",
