@@ -4,6 +4,7 @@ Short, by month. Details are in git history. All migrations up to `0118` are in
 production.
 
 ## 2026-12
+- Phones show the chosen lawn or wooden table too: the cloth lies across the screen, ground in the left-hand triangle.
 - Opening a dinner's link again takes a chef who is already seated straight into the dinner (home if it is archived or cancelled), instead of "this code can't be used".
 - Sign-up: a typed allergy under "Other" is kept (Enter, "Add" or leaving the field); before, it submitted the sign-up form instead.
 - Messages envelope shows the red count of new messages (chef + Fridge) beside the icon.

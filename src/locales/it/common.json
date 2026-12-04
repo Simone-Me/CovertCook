@@ -1161,7 +1161,7 @@
       "wood": "Tavolo di legno",
       "cloth": "Grande tovaglia",
       "none": "Niente",
-      "hint": "Si vede sugli schermi larghi (computer)."
+      "hint": "Sul telefono, prato e tavolo si vedono di lato, sotto la tovaglia messa di traverso."
     }
   },
   "push": {
