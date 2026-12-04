@@ -631,7 +631,8 @@
     "removeConfirmButton": "Confirmer le retrait",
     "removeFinal": "Retirer un chef est définitif. Cela ne peut pas être annulé d’ici.",
     "removeHint": "Pour retirer un participant, touchez la banane à côté de son nom.",
-    "removeHintAlone": "Ajoutez un cuisinier pour remplir le dîner."
+    "removeHintAlone": "Ajoutez un cuisinier pour remplir le dîner.",
+    "whoIsIn": "Qui est à table (ordre aléatoire) :"
   },
   "briefs": {
     "editorTitle": "Le plat que vous demandez",
@@ -955,7 +956,7 @@
       "REPORTED_PRIVATE": "Une phrase de {{who}} dans une conversation privée a été signalée.",
       "REPORTED_FRIDGE": "Une phrase de {{who}} sur le frigo a été signalée.",
       "REPORTED_PHOTO": "Une photo de {{who}} dans l’album a été signalée.",
-      "REPORTED_RECIPE": "La recette de {{who}} ({{dish}}) contient un mot à vérifier.",
+      "REPORTED_RECIPE": "Une recette contient un mot à vérifier. Jugez la phrase seule.",
       "ENTER_REQUEST": "{{who}} demande à entrer.",
       "LATE_ENTRY_CHAIN": "{{who}} est arrivé après la roulette et a rejoint la chaîne, à côté de {{counterpart}}.",
       "CLOSED_CHAIN": "Après un départ, la chaîne a été refermée : {{who}} écrit maintenant pour {{counterpart}}.",
@@ -971,7 +972,7 @@
       "REPORTED_PRIVATE": "Lisez la phrase, pas la place. « Signaler » prévient ce chef.",
       "REPORTED_FRIDGE": "Lisez la phrase, pas la place. « Signaler » prévient ce chef.",
       "REPORTED_PHOTO": "« Signaler » retire la photo et prévient qui l’a ajoutée.",
-      "REPORTED_RECIPE": "La recette est déjà chez son cuisinier. Si c’est une insulte, le chef est prévenu comme sur le frigo.",
+      "REPORTED_RECIPE": "Si c’est une insulte, l’auteur est averti comme dans le frigo. « C’est correct » laisse passer ce mot pour le reste du dîner.",
       "ENTER_REQUEST": "Vous voyez son vrai nom tant qu’il n’est pas entré.",
       "LATE_ENTRY_CHAIN": "Rien à faire : c’est juste pour vous informer.",
       "CLOSED_CHAIN": "Rien à faire : c’est juste pour vous informer.",
@@ -980,14 +981,15 @@
       "UNKNOWN": "Rien à faire d’ici. « Résolu » le retire de la liste."
     },
     "actions": {
-      "postRecipeReview": "Dire à la table qu’une recette est censée être faisable",
-      "postAllergenCare": "Dire à la table d’annoncer ce qu’il y a dans son plat",
+      "postRecipeReview": "Rappeler qu’une recette peut s’adapter",
+      "postAllergenCare": "Demander de dire ce qu’il y a dans les plats",
       "flag": "Signaler",
       "dontFlag": "Laisser passer",
       "accept": "Le faire entrer",
       "refuse": "Refuser",
       "insult": "C’est une insulte",
-      "fine": "C’est correct"
+      "fine": "C’est correct",
+      "postMissingRecipe": "Relancer l’envoi des recettes"
     },
     "confirm": {
       "flagTitle": "Signaler ceci ?",
@@ -1055,13 +1057,22 @@
       "VALUE_TOO_LONG": "C'est trop long pour une porte de frigo.",
       "FREE_TEXT_OFF": "Le texte libre est désactivé pour ce dîner.",
       "EMPTY_MESSAGE": "Le message est vide.",
-      "MESSAGE_TOO_LONG": "280 caractères maximum."
+      "MESSAGE_TOO_LONG": "280 caractères maximum.",
+      "ROUND_FROZEN": "Ce dîner est clos."
     },
     "delete": "Supprimer (Executive Chef)",
     "openFull": "Plein écran",
     "closeFull": "Quitter le plein écran",
     "freePlaceholder": "Écrire à la table…",
-    "freeReplyPlaceholder": "Répondre…"
+    "freeReplyPlaceholder": "Répondre…",
+    "host": {
+      "open": "Écrire en tant qu’Executive Chef",
+      "title": "Écrire en tant qu’Executive Chef",
+      "help": "Tout le monde le voit dans le frigo, signé « Executive Chef ». Choisissez-en un ou écrivez le vôtre.",
+      "placeholder": "Votre message à toute la table…",
+      "sent": "Envoyé à toute la table."
+    },
+    "newMessages": "Nouveaux messages"
   },
   "pro": {
     "badge": "Crème",

@@ -58,13 +58,49 @@ const EXTRA: Record<string, string[]> = {
   ],
 }
 
-// Rude somewhere, innocent on a menu.
-// "sale" is salt in Italian and "dirty" in French; a "râpe" is a grater, and
-// folds to the English word without its accent.
+// Rude somewhere, innocent on a menu — in every language.
 const KITCHEN_OK = new Set([
   'con', 'cul', 'bite', 'butt', 'tit', 'tits', 'cock', 'pinche', 'polla', 'fick', 'finocchio',
-  'sale', 'sales', 'rape', 'rapes',
 ])
+
+// Rude in one language, ordinary in the writer's: judged in the language the
+// writer's app is set to. Compared with the word folded (no accents).
+//   * "râpe", "râpes", "râpez" (grater, to grate) fold to the English "rape";
+//     in Italian "rape" are turnips, in Spanish monkfish.
+//   * "sale" is salt in Italian, "goes out" in Spanish, a discount in English,
+//     and "dirty" in French — where "salé" (salted) is still fine, below.
+const LOCALE_OK: Record<string, Set<string>> = {
+  en: new Set(['sale', 'sales']),
+  it: new Set(['sale', 'rape']),
+  es: new Set(['sale', 'rape']),
+  fr: new Set([
+    'rape', 'rapes', 'raper', 'rapez', 'rapee', 'rapees', 'rapons', 'rapent', 'rapait', 'rapant',
+  ]),
+}
+
+// Same idea, compared with the word as typed (lowercase, accents kept), for
+// the one case where the accent is the whole difference.
+const LOCALE_OK_ACCENTED: Record<string, Set<string>> = {
+  fr: new Set(['salé', 'salée', 'salés', 'salées']),
+}
+
+/** Who is writing and what this dinner has already let through. */
+export interface ProfanityContext {
+  /** The writer's app language (it, en, fr, es…). Without it, the strict check. */
+  locale?: string
+  /** Words the Executive Chef judged fine for this dinner (0120). */
+  allowed?: Iterable<string>
+}
+
+function isOk(word: string, ctx: ProfanityContext): boolean {
+  const folded = plain(word)
+  if (KITCHEN_OK.has(folded)) return true
+  const lang = ctx.locale?.slice(0, 2).toLowerCase()
+  if (lang && LOCALE_OK[lang]?.has(folded)) return true
+  if (lang && LOCALE_OK_ACCENTED[lang]?.has(word.normalize('NFC').toLowerCase())) return true
+  if (ctx.allowed) for (const a of ctx.allowed) if (plain(a) === folded) return true
+  return false
+}
 
 const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', $: 's', '!': 'i' }
 
@@ -105,7 +141,7 @@ function stripTrailingMarks(token: string): string {
  * The first vulgar word in `text`, as typed, or null.
  * Whole words only; see the header for why.
  */
-export function findProfanity(text: string): string | null {
+export function findProfanity(text: string, ctx: ProfanityContext = {}): string | null {
   if (!text || text.length < 3) return null
 
   const dict = dictionary()
@@ -113,15 +149,17 @@ export function findProfanity(text: string): string | null {
   const tokens = text.split(/[^\p{L}\p{N}@$!]+/u).filter(Boolean)
   for (const token of tokens) {
     const folded = plain(unleet(token)).replace(/[^\p{L}]/gu, '')
-    if (folded.length >= 3 && dict.has(folded)) return stripTrailingMarks(token) || token
+    if (folded.length >= 3 && dict.has(folded) && !isOk(stripTrailingMarks(token) || token, ctx)) {
+      return stripTrailingMarks(token) || token
+    }
   }
 
   // Spaced-out evasions ("f u c k") are left to obscenity, below — except
-  // where what it matched is a whole kitchen word.
+  // where what it matched is a whole word that is fine for this writer.
   for (const hit of english.getAllMatches(text, true)) {
     const found = text.slice(hit.startIndex, hit.endIndex + 1)
     const word = wordAt(text, hit.startIndex, hit.endIndex + 1)
-    if (!KITCHEN_OK.has(plain(word))) return found
+    if (!isOk(word, ctx)) return found
   }
   return null
 }

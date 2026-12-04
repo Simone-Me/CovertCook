@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../lib/auth'
@@ -6,6 +6,7 @@ import { faceFor } from '../../lib/themes'
 import { Popup } from '../../components/Popup'
 import { findProfanity } from '../../lib/profanity'
 import { useRound, useRoundMembers } from '../rounds/hooks'
+import { ExecutiveChefNotice } from './ExecutiveChefNotice'
 import {
   getBoard,
   getMessageTemplates,
@@ -147,7 +148,7 @@ function threadsOf(board: BoardMessage[]) {
 }
 
 export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinnerDay: boolean }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { profile } = useAuth()
   const queryClient = useQueryClient()
   const locale = profile?.locale ?? 'en'
@@ -174,7 +175,7 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
   const [full, setFull] = useState(false)
   const isHost = !!round && round.host_id === profile?.id
   const freeText = !!round?.free_messages
-  const rude = draft.trim() ? findProfanity(draft) : null
+  const rude = draft.trim() ? findProfanity(draft, { locale: i18n.language }) : null
 
   useEffect(() => {
     if (!full) return
@@ -214,6 +215,53 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
       .catch(() => {})
   }, [roundId, boardLength, queryClient])
 
+  // WHERE THE FRIDGE OPENS (0121). At the "new messages" rule when there is
+  // news, at the last line otherwise — never at the top, where the oldest
+  // lines are. The first new line is remembered from the first load: the
+  // fridge is marked read right after, and the rule must not vanish with it.
+  const stackRef = useRef<HTMLDivElement>(null)
+  const [firstNewId, setFirstNewId] = useState<string | null | undefined>(undefined)
+  // Ids on the fridge just before this reader posts; the line that is not
+  // among them once it reloads is theirs, and the fridge scrolls to it.
+  const beforePost = useRef<Set<string> | null>(null)
+
+  function scrollToLine(id: string | null, atTop: boolean) {
+    const box = stackRef.current
+    if (!box) return
+    const el = id ? box.querySelector<HTMLElement>(`[data-mid="${id}"]`) : null
+    if (!el) {
+      box.scrollTop = box.scrollHeight
+      return
+    }
+    const offset = el.getBoundingClientRect().top - box.getBoundingClientRect().top
+    box.scrollTop += atTop ? offset - 4 : offset - box.clientHeight + el.offsetHeight + 8
+  }
+
+  useEffect(() => {
+    if (!board || firstNewId !== undefined) return
+    const first = board.find((m) => m.is_new)?.message_id ?? null
+    setFirstNewId(first)
+  }, [board, firstNewId])
+
+  useEffect(() => {
+    if (firstNewId === undefined) return
+    // After paint, so the lines are there to measure.
+    requestAnimationFrame(() => scrollToLine(firstNewId ? `rule-${firstNewId}` : null, true))
+  }, [firstNewId])
+
+  useEffect(() => {
+    if (!board || !beforePost.current) return
+    const known = beforePost.current
+    const mine = [...board].reverse().find((m) => !known.has(m.message_id) && (m.is_mine || m.from_host))
+    if (!mine) return
+    beforePost.current = null
+    requestAnimationFrame(() => scrollToLine(mine.message_id, false))
+  }, [board])
+
+  const armScroll = () => {
+    beforePost.current = new Set((board ?? []).map((m) => m.message_id))
+  }
+
   // The roller swaps its contents on the day, it does not grow. "What a
   // lovely day!" is not what anybody needs to say at 19:40 with a dish in the
   // oven, and "I'm running 30 minutes late" means nothing the week before.
@@ -246,6 +294,7 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
     setError(null)
     setPosting(true)
     try {
+      armScroll()
       await postToBoard(roundId, templateId, slotValue, answering)
       setAnswering(null)
       setAiming(null)
@@ -269,6 +318,7 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
     setError(null)
     setPosting(true)
     try {
+      armScroll()
       await postFreeToBoard(roundId, body, answering)
       setDraft('')
       setAnswering(null)
@@ -334,7 +384,7 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
   // that had to be.
   function notice(m: BoardMessage) {
     return (
-      <div key={m.message_id} className="chat-bubble chat-bubble--notice">
+      <div key={m.message_id} data-mid={m.message_id} className="chat-bubble chat-bubble--notice">
         <span className="chat-bubble__food" aria-hidden="true">
           📣
         </span>
@@ -351,6 +401,7 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
     return (
       <div
         key={m.message_id}
+        data-mid={m.message_id}
         className={`chat-bubble chat-bubble--food${m.is_mine ? ' mine' : ''}${
           answering === m.message_id ? ' is-answering' : ''
         }`}
@@ -424,6 +475,14 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
     )
   }
 
+  // The line above the first thing this reader has not seen yet (0121).
+  const rule = (id: string) =>
+    id === firstNewId && (
+      <div key={`rule-${id}`} data-mid={`rule-${id}`} className="fridge__new-rule" role="separator">
+        <span>{t('board.newMessages')}</span>
+      </div>
+    )
+
   return (
     <div className={`stack fridge-room${full ? ' is-full' : ''}`} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? t('board.fridge') : undefined}>
       <div className="fridge-room__bar">
@@ -449,10 +508,12 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
           conversation would turn a room into a background. */}
       <div className="fridge">
         <div className="fridge__frame">
-        <div className="fridge__stack">
+        <div className="fridge__stack" ref={stackRef}>
           {board?.length === 0 && <p className="muted fridge__empty">{t('board.empty')}</p>}
-          {threadsOf(board ?? []).map(({ head, replies }) =>
-            head.from_host ? (
+          {threadsOf(board ?? []).map(({ head, replies }) => (
+            <Fragment key={head.message_id}>
+            {rule(head.message_id)}
+            {head.from_host ? (
               notice(head)
             ) : (
               // A phrase and every answer to it, as one piece: the wire leaves
@@ -468,14 +529,16 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
                   <div className="fridge__replies">
                     {replies.map((r) => (
                       <div key={r.message_id} className="fridge__reply">
+                        {rule(r.message_id)}
                         {bubble(r)}
                       </div>
                     ))}
                   </div>
                 )}
               </div>
-            ),
-          )}
+            )}
+            </Fragment>
+          ))}
         </div>
         </div>
       </div>
@@ -549,6 +612,10 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
           {rude && <p className="fridge-write__warn">{t('errors.profanity', { word: rude })}</p>}
         </form>
       )}
+
+      {/* The host's own voice, signed as the Executive Chef (0119). Hidden
+          while a reply or a name is being chosen: one gesture at a time. */}
+      {isHost && !aiming && !answering && <ExecutiveChefNotice roundId={roundId} locale={locale} onBeforeSend={armScroll} />}
     </div>
   )
 }

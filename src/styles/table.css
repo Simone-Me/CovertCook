@@ -823,6 +823,34 @@
   scrollbar-width: thin;
 }
 
+/* "New messages": a rule across the fridge above the first unseen line
+   (0121). The fridge opens here when there is news. */
+.fridge__new-rule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin: 2px 0;
+  color: var(--accent, #c6202c);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fridge__new-rule::before,
+.fridge__new-rule::after {
+  content: '';
+  flex: 1;
+  border-top: 2px dashed currentColor;
+}
+
+.fridge__new-rule span {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 252, 246, 0.9);
+}
+
 .fridge__empty {
   margin: auto;
   padding: 0 12px;

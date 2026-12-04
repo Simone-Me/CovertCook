@@ -28,3 +28,24 @@ describe('profanity, by language', () => {
     }
   })
 })
+
+describe('profanity, in the writer\'s language (0120)', () => {
+  it('lets a grater and turnips through where they are kitchen words', () => {
+    expect(findProfanity('Prendre deux rapes et râper le fromage', { locale: 'fr' })).toBeNull()
+    expect(findProfanity('Râpez le gruyère', { locale: 'fr' })).toBeNull()
+    expect(findProfanity('cime di rape', { locale: 'it' })).toBeNull()
+    expect(findProfanity('he wants to rape', { locale: 'en' })).not.toBeNull()
+  })
+
+  it('judges "sale" by language, and keeps "salé"', () => {
+    expect(findProfanity('sale grosso', { locale: 'it' })).toBeNull()
+    expect(findProfanity('big sale', { locale: 'en' })).toBeNull()
+    expect(findProfanity('beurre salé', { locale: 'fr' })).toBeNull()
+    expect(findProfanity('sale grosso', { locale: 'fr' })).not.toBeNull()
+  })
+
+  it('lets a word this dinner allowed through, and nothing else', () => {
+    expect(findProfanity('deux rapes', { locale: 'en', allowed: ['Rapes'] })).toBeNull()
+    expect(findProfanity('questo stronzo', { locale: 'it', allowed: ['rapes'] })).not.toBeNull()
+  })
+})

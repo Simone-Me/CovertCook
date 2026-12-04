@@ -4,6 +4,10 @@ Short, by month. Details are in git history. All migrations up to `0118` are in
 production.
 
 ## 2026-12
+- Chefs drawer: with the info mark open, the Executive Chef sees the real names of everyone at the table, in random order, under the covered seats.
+- Fridge opens at the last line, or at a "New messages" rule above the first unseen one; after posting it scrolls to your line (`0121`).
+- Vulgarity check judges ambiguous words in the writer's language ("râpes" fine in French, "sale" fine in Italian, "sale" flagged in French but not "salé"); a flagged recipe word reaches the Executive Chef as the sentence alone, without seat name or dish; "It is fine" lets that word through for the rest of the dinner; the warning shows once, under the buttons (`0120`).
+- Executive Chef notices are one line, in four languages; "A chef has no recipe" now posts "someone has not sent their recipe" instead of the cannot-cook notice; a "Write as Executive Chef" button in the Fridge offers ready notices (leftovers box, plate warmer, dish ready, on time) or a typed line, even with free text off (`0119`).
 - The pass counts recipes against chefs only (guests out) and shows drafts in yellow beside sent recipes; the Executive Chef's Menu envelope shows sent/expected, e.g. "1/7" (`0117`, drafts `0118`).
 - A flagged word no longer blocks a recipe: the writer is told (above and below the send buttons), the recipe goes, and the Executive Chef gets the sentence to judge, insult or fine; "sale" and "râpe" are kitchen words; shorter send confirmation and Executive Chef alerts (`0117`).
 - Guests are not a course: the menu counts chefs only, a guest's dish appears when they write it, an outdated chain must be re-rolled (shows how many recipes it deletes); "Guest (?)" beside the chefs' bubble, "Guest Saffron" instead of a label (`0116`).

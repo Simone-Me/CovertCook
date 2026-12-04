@@ -3,7 +3,9 @@
 ## Before publishing on Google Play
 - [ ] Update in-app **Privacy** and **Moderation** texts: free text exists, Fridge
       messages last 48 h (the text says 24 h), deleted/reported messages are kept
-      in logs, availability and shared-menu data are collected.
+      in logs, availability and shared-menu data are collected; recipe words
+      are judged without the author and allowed per dinner (`0120`); Executive
+      Chef notices can be typed and are logged (`0119`).
 - [ ] Redo the Data safety answers and screenshots ([STORE.md](STORE.md)).
 - [ ] Closed test: 12 testers for 14 days.
 - [ ] Final icons and store graphics.

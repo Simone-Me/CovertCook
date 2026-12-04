@@ -631,7 +631,8 @@
     "removeConfirmButton": "Confirm removal",
     "removeFinal": "Removing a chef is final. It cannot be undone from here.",
     "removeHint": "To remove a participant, tap the banana next to their name.",
-    "removeHintAlone": "Add a cook to fill the dinner."
+    "removeHintAlone": "Add a cook to fill the dinner.",
+    "whoIsIn": "Who is at the table (random order):"
   },
   "briefs": {
     "editorTitle": "The dish you are asking for",
@@ -955,7 +956,7 @@
       "REPORTED_PRIVATE": "A phrase by {{who}} in a private conversation was reported.",
       "REPORTED_FRIDGE": "A phrase by {{who}} on the fridge was reported.",
       "REPORTED_PHOTO": "A photo by {{who}} in the album was reported.",
-      "REPORTED_RECIPE": "The recipe by {{who}} ({{dish}}) contains a word to check.",
+      "REPORTED_RECIPE": "A recipe contains a word to check. Judge the sentence alone.",
       "ENTER_REQUEST": "{{who}} asks to join.",
       "LATE_ENTRY_CHAIN": "{{who}} arrived after the roulette and joined the chain, next to {{counterpart}}.",
       "CLOSED_CHAIN": "After someone left, the chain was closed: {{who}} now writes for {{counterpart}}.",
@@ -971,7 +972,7 @@
       "REPORTED_PRIVATE": "Read the phrase, not the seat. “Flag it” warns that chef.",
       "REPORTED_FRIDGE": "Read the phrase, not the seat. “Flag it” warns that chef.",
       "REPORTED_PHOTO": "“Flag it” removes the photo and warns whoever added it.",
-      "REPORTED_RECIPE": "The recipe has already reached its cook. If it is an insult, the chef is warned as on the fridge.",
+      "REPORTED_RECIPE": "If it is an insult, the writer is warned as on the fridge. “It is fine” lets this word through for the rest of this dinner.",
       "ENTER_REQUEST": "You see their real name until they are in.",
       "LATE_ENTRY_CHAIN": "Nothing to do: this is just to let you know.",
       "CLOSED_CHAIN": "Nothing to do: this is just to let you know.",
@@ -980,14 +981,15 @@
       "UNKNOWN": "Nothing can be done from here. “Resolved” takes it off the list."
     },
     "actions": {
-      "postRecipeReview": "Tell the table a recipe is meant to be possible",
-      "postAllergenCare": "Tell the table to say what is in their dish",
+      "postRecipeReview": "Tell the table recipes can be adapted",
+      "postAllergenCare": "Ask the table to say what is in their dish",
       "flag": "Flag it",
       "dontFlag": "Leave it",
       "accept": "Let them in",
       "refuse": "Turn them away",
       "insult": "It is an insult",
-      "fine": "It is fine"
+      "fine": "It is fine",
+      "postMissingRecipe": "Remind the table to send recipes"
     },
     "confirm": {
       "flagTitle": "Flag this?",
@@ -1055,13 +1057,22 @@
       "VALUE_TOO_LONG": "That is too long for a fridge door.",
       "FREE_TEXT_OFF": "Free text is off for this dinner.",
       "EMPTY_MESSAGE": "The message is empty.",
-      "MESSAGE_TOO_LONG": "280 characters at most."
+      "MESSAGE_TOO_LONG": "280 characters at most.",
+      "ROUND_FROZEN": "This dinner is closed."
     },
     "delete": "Delete (Executive Chef)",
     "openFull": "Full screen",
     "closeFull": "Close full screen",
     "freePlaceholder": "Write to the table…",
-    "freeReplyPlaceholder": "Reply…"
+    "freeReplyPlaceholder": "Reply…",
+    "host": {
+      "open": "Write as Executive Chef",
+      "title": "Write as Executive Chef",
+      "help": "Everyone sees it in the fridge, signed “Executive Chef”. Pick one or write your own.",
+      "placeholder": "Your message to the whole table…",
+      "sent": "Sent to the whole table."
+    },
+    "newMessages": "New messages"
   },
   "pro": {
     "badge": "Crème",
