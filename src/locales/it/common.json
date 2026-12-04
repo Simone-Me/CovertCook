@@ -632,7 +632,8 @@
     "removeConfirmButton": "Conferma la rimozione",
     "removeFinal": "Rimuovere uno chef è definitivo. Da qui non si può annullare.",
     "removeHint": "Per togliere un partecipante, tocca la banana accanto al suo nome.",
-    "removeHintAlone": "Aggiungi un cuoco per popolare la cena."
+    "removeHintAlone": "Aggiungi un cuoco per popolare la cena.",
+    "whoIsIn": "Chi c’è a tavola (in ordine casuale):"
   },
   "briefs": {
     "editorTitle": "Il piatto che stai chiedendo",

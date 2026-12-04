@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -59,6 +59,7 @@ import {
   getUnreadCount,
   getVoteProgress,
   inviteMember,
+  listRoundPeople,
   publishResults,
   setVotingDeadline,
   setVotingMode,
@@ -239,6 +240,25 @@ export function RoundHomePage() {
       return (data?.display_name as string | undefined) ?? null
     },
   })
+
+  // Who is really at the table, for the Executive Chef, under the info mark
+  // of the chefs' drawer. Names only, from list_round_people (0053), which
+  // carries no pseudonym; shuffled here as well, so that neither the order
+  // of arrival nor the order of the seats above can pair a name to a seat.
+  const hostHere = !!round && round.host_id === profile?.id
+  const { data: people } = useQuery({
+    queryKey: ['rounds', roundId, 'people'],
+    enabled: !!roundId && hostHere && removeMode && open === 'chefs',
+    queryFn: () => listRoundPeople(roundId as string),
+  })
+  const shuffledPeople = useMemo(() => {
+    const names = (people ?? []).map((p) => p.display_name).filter(Boolean)
+    for (let i = names.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[names[i], names[j]] = [names[j], names[i]]
+    }
+    return names
+  }, [people])
 
   // 0051 made the round row readable to somebody who left it, so that it could
   // sit in their archive — which also made this page reachable by URL, by the
@@ -1369,6 +1389,18 @@ export function RoundHomePage() {
                 </div>
                 )
               })}
+
+              {/* The real names, for the Executive Chef only, once the info mark
+                  is open — and only where the list above does not already
+                  show them. In random order: a set of people, not a key. */}
+              {isHost && removeMode && shuffledPeople.length > 0 &&
+                activeMembers.some((m) => m.approved && !m.display_name) && (
+                  <div className="stack" style={{ gap: 4 }}>
+                    <hr style={{ width: '100%', margin: '4px 0' }} />
+                    <p className="muted" style={{ margin: 0 }}>{t('rounds.whoIsIn')}</p>
+                    <p style={{ margin: 0 }}>{shuffledPeople.join(', ')}</p>
+                  </div>
+                )}
 
               {/* Says when the bars come off, so a covered list reads as a
                   rule of the game rather than something still loading. */}

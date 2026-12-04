@@ -631,7 +631,8 @@
     "removeConfirmButton": "Confirm removal",
     "removeFinal": "Removing a chef is final. It cannot be undone from here.",
     "removeHint": "To remove a participant, tap the banana next to their name.",
-    "removeHintAlone": "Add a cook to fill the dinner."
+    "removeHintAlone": "Add a cook to fill the dinner.",
+    "whoIsIn": "Who is at the table (random order):"
   },
   "briefs": {
     "editorTitle": "The dish you are asking for",

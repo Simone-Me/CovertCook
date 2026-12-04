@@ -4,6 +4,7 @@ Short, by month. Details are in git history. All migrations up to `0118` are in
 production.
 
 ## 2026-12
+- Chefs drawer: with the info mark open, the Executive Chef sees the real names of everyone at the table, in random order, under the covered seats.
 - Fridge opens at the last line, or at a "New messages" rule above the first unseen one; after posting it scrolls to your line (`0121`).
 - Vulgarity check judges ambiguous words in the writer's language ("râpes" fine in French, "sale" fine in Italian, "sale" flagged in French but not "salé"); a flagged recipe word reaches the Executive Chef as the sentence alone, without seat name or dish; "It is fine" lets that word through for the rest of the dinner; the warning shows once, under the buttons (`0120`).
 - Executive Chef notices are one line, in four languages; "A chef has no recipe" now posts "someone has not sent their recipe" instead of the cannot-cook notice; a "Write as Executive Chef" button in the Fridge offers ready notices (leftovers box, plate warmer, dish ready, on time) or a typed line, even with free text off (`0119`).

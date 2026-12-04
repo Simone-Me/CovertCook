@@ -632,7 +632,8 @@
     "removeConfirmButton": "Confirmar la retirada",
     "removeFinal": "Retirar a un chef es definitivo. No se puede deshacer desde aquí.",
     "removeHint": "Para quitar a un participante, toca la banana junto a su nombre.",
-    "removeHintAlone": "Añade un cocinero para llenar la cena."
+    "removeHintAlone": "Añade un cocinero para llenar la cena.",
+    "whoIsIn": "Quién está en la mesa (orden aleatorio):"
   },
   "briefs": {
     "editorTitle": "El plato que estás pidiendo",
