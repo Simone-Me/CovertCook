@@ -1365,7 +1365,7 @@
       "wood": "Table en bois",
       "cloth": "Grande nappe",
       "none": "Aucun",
-      "hint": "Visible sur les grands écrans (ordinateurs)."
+      "hint": "Sur un téléphone, la pelouse et la table se voient sur le côté, sous la nappe posée de travers."
     }
   },
   "push": {

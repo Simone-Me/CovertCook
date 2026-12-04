@@ -2345,6 +2345,9 @@
 
 /* A pip holding a picture needs no fill behind it — the icon is the mark. */
 .env__pip:has(.icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 0;
   background: none;
 }
@@ -5099,6 +5102,80 @@ button.smenu__addrow {
     background: var(--bg);
     box-shadow: 0 0 0 100vmax var(--bg);
     clip-path: inset(0 -100vmax);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * The same picnic on a phone. There is no room for a cloth with ground all
+ * round it, so it lies across the screen instead: its left edge runs from the
+ * top-left corner down to a little past the middle of the bottom edge, and
+ * the lawn (or the table) shows in the triangle it leaves. Nothing on the
+ * right. atan2() keeps that line on any screen shape; the fixed angle before
+ * it is for browsers without it. "Big tablecloth" and "none" stay as they
+ * were: the cloth over the whole screen.
+ * ------------------------------------------------------------------------- */
+@media (max-width: 899px) {
+  html[data-backdrop='grass'] body {
+    background: #44782a url('/backgrounds/grass.svg') repeat fixed;
+  }
+
+  html[data-backdrop='wood'] body {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 178px, rgba(40, 20, 8, 0.55) 178px 181px) fixed,
+      repeating-linear-gradient(90deg, rgba(255, 220, 170, 0.07) 0 7px, transparent 7px 23px) fixed,
+      repeating-linear-gradient(90deg, #8a5a34 0 181px, #7d4f2d 181px 362px, #93633b 362px 543px) fixed;
+  }
+
+  html:is([data-backdrop='grass'], [data-backdrop='wood']) main.cloth,
+  html:is([data-backdrop='grass'], [data-backdrop='wood']) .table-scene.cloth {
+    background: none;
+  }
+
+  html:is([data-backdrop='grass'], [data-backdrop='wood']) main.cloth::before,
+  html:is([data-backdrop='grass'], [data-backdrop='wood']) .table-scene.cloth::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 300vw;
+    height: 300vh;
+    z-index: -1;
+    pointer-events: none;
+    transform-origin: 0 0;
+    transform: rotate(-14deg);
+    transform: rotate(calc(atan2(55vw, 100vh) * -1));
+    background-color: var(--cloth-ground);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        var(--cloth-check) 0 var(--cloth-square),
+        transparent var(--cloth-square) calc(var(--cloth-square) * 2)
+      ),
+      repeating-linear-gradient(
+        90deg,
+        var(--cloth-check) 0 var(--cloth-square),
+        transparent var(--cloth-square) calc(var(--cloth-square) * 2)
+      );
+    outline: 2px dashed rgba(255, 255, 255, 0.75);
+    outline-offset: -9px;
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.35),
+      0 14px 34px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Carnival is confetti rather than checks (see .theme-carnival.cloth). */
+  html:is([data-backdrop='grass'], [data-backdrop='wood']) .theme-carnival.table-scene.cloth::before {
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(198, 32, 44, 0.5) 0 3px, transparent 3px),
+      radial-gradient(circle at 70% 15%, rgba(240, 170, 30, 0.55) 0 3px, transparent 3px),
+      radial-gradient(circle at 45% 75%, rgba(40, 120, 190, 0.45) 0 3px, transparent 3px),
+      radial-gradient(circle at 88% 62%, rgba(90, 160, 80, 0.45) 0 3px, transparent 3px);
+    background-size: 76px 76px;
+  }
+
+  /* The small print is read on paper, not on grass. */
+  html:is([data-backdrop='grass'], [data-backdrop='wood']) .app-foot {
+    background: var(--bg);
   }
 }
 

@@ -29,6 +29,9 @@ cloth (`.theme-*`), never the papers.
 Phones are one column. From 900 px the front page spreads to two columns, and
 the app column lies on a background chosen in **Profile → Display**: lawn
 (picnic, default), wooden table, big tablecloth, or none. Stored per device.
+On a phone, lawn and wooden table show too: the cloth lies across the screen,
+its left edge running from the top-left corner to about 55% of the bottom
+edge, ground in the triangle it leaves. Big tablecloth and none stay full cloth.
 
 ## Assets
 Everything in `public/` is precached by the service worker: keep it small.

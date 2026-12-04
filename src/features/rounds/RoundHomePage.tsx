@@ -399,11 +399,16 @@ export function RoundHomePage() {
   // personally always outranks the table being cheerful in the fridge — the
   // chef stays even when new fridge lines land on top of it. Only when
   // nobody has written to you does the fridge get the envelope.
+  //
+  // Beside the icon, the red count every other envelope carries: everything
+  // new behind this flap, chef and fridge together, since one tap opens both.
+  const newMessages = (unread ?? 0) + (boardUnread ?? 0)
   const messageMark =
-    unread && unread > 0 ? (
-      <Icon name="chefWrote" size={18} />
-    ) : boardUnread && boardUnread > 0 ? (
-      <Icon name="fridge" size={18} />
+    newMessages > 0 ? (
+      <>
+        <Icon name={unread && unread > 0 ? 'chefWrote' : 'fridge'} size={18} />
+        <span className="env__pip">{newMessages > 99 ? '99+' : newMessages}</span>
+      </>
     ) : undefined
 
   // Three states, one glyph each: nothing written, saved but still yours,
