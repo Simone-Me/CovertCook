@@ -54,10 +54,13 @@ export class PhotoError extends Error {
   }
 }
 
-/**
- * Decode, orient, downscale, re-encode. Returns a JPEG with no metadata at all.
- */
+/** Decode, orient, downscale, re-encode. Returns a JPEG with no metadata at all. */
 export async function preparePhoto(file: File): Promise<Blob> {
+  return canvasToJpeg(await openPhoto(file))
+}
+
+/** The pixels alone, the right way up and no larger than needed. */
+export async function openPhoto(file: File): Promise<HTMLCanvasElement> {
   if (!file.type.startsWith('image/')) throw new PhotoError('NOT_AN_IMAGE')
   // Checked before decoding rather than after: a 60 MP file is a decode that
   // takes the tab down with it, and the message is the same either way.
@@ -79,7 +82,10 @@ export async function preparePhoto(file: File): Promise<Blob> {
   // tens of megabytes uncompressed, on a phone, immediately after the camera
   // roll has already been open.
   if ('close' in source) source.close()
+  return canvas
+}
 
+export async function canvasToJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/jpeg', QUALITY),
   )

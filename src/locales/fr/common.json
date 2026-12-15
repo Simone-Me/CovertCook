@@ -785,6 +785,13 @@
       "THANKS": "Dire merci",
       "REPLY": "Répondre"
     },
+    "ingredient": {
+      "search": "Cherchez ou écrivez…",
+      "writeOwn": "Écrivez-le vous-même : « {{text}} »",
+      "which": "Quel ingrédient ?",
+      "use": "Mettre",
+      "insteadOf": "À la place de"
+    },
     "limitTitle": "Pause messages",
     "limitBody": "Vous avez envoyé 10 messages ces 30 dernières minutes. Attendez un peu et vous pourrez en écrire d’autres.",
     "newCount_one": "{{count}} nouveau",
@@ -1591,6 +1598,19 @@
     "download": "Enregistrer sur cet appareil",
     "forget": "Retirer de mon album",
     "forgetConfirm": "La retirer",
+    "square": {
+      "title": "Comment elle devient carrée",
+      "preview": "La photo telle qu’elle sera envoyée",
+      "dragHint": "Faites glisser la photo pour choisir ce qui reste dans le carré.",
+      "crop": "Recadrer",
+      "blur": "Entière, flou",
+      "cloth": "Entière, nappe",
+      "grass": "Entière, pelouse",
+      "wood": "Entière, bois",
+      "zoom": "Agrandir",
+      "use": "Utiliser cette photo",
+      "cancel": "Annuler"
+    },
     "photographer": "Qui prend la photo",
     "photographerMe": "Moi, le Chef Exécutif",
     "handOver": "Confier l’appareil",

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../lib/auth'
 import { Popup } from '../../components/Popup'
 import {
   getMessageTemplates,
+  getMyBriefDrafts,
   getThread,
   reportMessage,
   markThreadRead,
@@ -12,14 +13,32 @@ import {
   type MessageCategory,
   type MessageTemplate,
 } from '../../lib/rpc'
+import { decodeIngredients, encodeIngredient, ingredientNames } from '../../lib/ingredients'
+import { IngredientField } from './IngredientField'
+
+/** The second blank of the phrase that swaps two ingredients (0122). */
+const INSTEAD_OF = '{instead_of}'
+const isSwap = (tpl: MessageTemplate | undefined) => !!tpl?.body.includes(INSTEAD_OF)
 
 // Shared by the Brief editor (Sender <-> Cook) and Cook view (Cook <->
 // Sender) pages, and by Results (both threads, now unmasked) — one
 // pairing_id is always exactly one conversation. Canned-template-only by
-// design (docs/PRODUCT.md, "Anonymity"): no free text, so writing style
-// can't out someone before the reveal.
-export function ChatThread({ pairingId, roundId }: { pairingId: string; roundId?: string }) {
-  const { t } = useTranslation()
+// design (docs/PRODUCT.md, "Anonymity"): no free text beyond the name of an
+// ingredient, so writing style can't out someone before the reveal.
+export function ChatThread({
+  pairingId,
+  roundId,
+  side,
+  otherName,
+}: {
+  pairingId: string
+  roundId?: string
+  /** 'order': I wrote the recipe. 'dish': I am cooking it. */
+  side: 'order' | 'dish'
+  /** The other chef, when this reader may know the name. */
+  otherName?: string | null
+}) {
+  const { t, i18n } = useTranslation()
   const { profile } = useAuth()
   const queryClient = useQueryClient()
   const locale = profile?.locale ?? 'en'
@@ -27,6 +46,7 @@ export function ChatThread({ pairingId, roundId }: { pairingId: string; roundId?
   const [category, setCategory] = useState<MessageCategory | ''>('')
   const [templateId, setTemplateId] = useState('')
   const [slotValue, setSlotValue] = useState('')
+  const [insteadOf, setInsteadOf] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [limited, setLimited] = useState(false)
@@ -46,6 +66,20 @@ export function ChatThread({ pairingId, roundId }: { pairingId: string; roundId?
     refetchInterval: 15000,
   })
 
+  // The recipe this thread is about, for "in place of ...": only its author
+  // swaps ingredients, and only their own recipe is read.
+  const { data: drafts } = useQuery({
+    queryKey: ['rounds', roundId, 'my-brief-draft'],
+    enabled: side === 'order' && !!roundId,
+    queryFn: () => getMyBriefDrafts(roundId as string),
+  })
+  const recipeNames = [
+    ...new Set((drafts ?? []).flatMap((d) => d.ingredients.map((i) => i.name.trim())).filter(Boolean)),
+  ]
+  const baseNames = useMemo(() => ingredientNames(i18n.language), [i18n.language])
+  // What the cook asked about last is most likely what is being replaced.
+  const askedAbout = [...(thread ?? [])].reverse().find((m) => !m.is_mine && m.slot_value)?.slot_value
+
   // Clear the unread badge by opening the thread, not on a timer — a
   // badge that fades by itself stops meaning anything (0022).
   useEffect(() => {
@@ -59,17 +93,30 @@ export function ChatThread({ pairingId, roundId }: { pairingId: string; roundId?
   const categories = Array.from(
     new Set(templates?.filter((tpl) => tpl.category !== 'BOARD').map((tpl) => tpl.category) ?? []),
   )
-  const templatesInCategory = templates?.filter((tpl) => tpl.category === category) ?? []
+  const templatesInCategory =
+    templates?.filter((tpl) => tpl.category === category && (side === 'order' || !isSwap(tpl))) ?? []
   const selectedTemplate = templates?.find((tpl) => tpl.id === templateId)
 
-  function renderBody(tpl: Pick<MessageTemplate, 'body'>, value: string | null) {
-    return value ? tpl.body.replace(/\{[^}]+\}/, value) : tpl.body
+  function renderBody(body: string, value: string | null, second?: string | null) {
+    // Split and functions, not replacement strings: "$&" typed by a person
+    // must stay text.
+    const [before, after] = body.split(INSTEAD_OF)
+    const filled = value ? before.replace(/\{[^}]+\}/, () => value) : before
+    return decodeIngredients(after === undefined ? filled : filled + (second ?? '…') + after, i18n.language)
+  }
+
+  function pickTemplate(id: string) {
+    setTemplateId(id)
+    setSlotValue('')
+    const swap = isSwap(templates?.find((tpl) => tpl.id === id))
+    setInsteadOf(swap && askedAbout ? decodeIngredients(askedAbout, i18n.language) : '')
   }
 
   async function onSend(e: React.FormEvent) {
     e.preventDefault()
     if (!templateId) return
-    if (selectedTemplate?.slot_type !== 'NONE' && !slotValue.trim()) {
+    const swap = isSwap(selectedTemplate)
+    if ((selectedTemplate?.slot_type !== 'NONE' && !slotValue.trim()) || (swap && !insteadOf.trim())) {
       setError(t('chat.slotValueRequired'))
       return
     }
@@ -79,11 +126,13 @@ export function ChatThread({ pairingId, roundId }: { pairingId: string; roundId?
       await sendMessage({
         pairingId,
         templateId,
-        slotValue: selectedTemplate?.slot_type !== 'NONE' ? slotValue.trim() : null,
+        slotValue: selectedTemplate?.slot_type !== 'NONE' ? encodeIngredient(slotValue, i18n.language) : null,
+        slotValue2: swap ? encodeIngredient(insteadOf, i18n.language) : null,
       })
       setCategory('')
       setTemplateId('')
       setSlotValue('')
+      setInsteadOf('')
       await queryClient.invalidateQueries({ queryKey: ['thread', pairingId] })
     } catch (err) {
       const raw = err instanceof Error ? err.message : ''
@@ -113,63 +162,56 @@ export function ChatThread({ pairingId, roundId }: { pairingId: string; roundId?
         <p>{t('chat.limitBody')}</p>
       </Popup>
 
-      {/* THE CONVERSATION, WRITTEN AS A MENU.
-          Two columns of pale bubbles inside an already-folded panel was the
-          least readable thing in the app: alternating alignment made every
-          line start in a different place, the bubbles fought the paper they
-          were laid on, and the only thing a reader wanted — who said what, in
-          order — was the thing it hid. The menu card is the shape this app
-          already uses when a list has to be read at a glance, and it is the
-          shape the Executive Chef reads their courses in. So the thread is one
-          column of ruled lines: the speaker in small caps, what they said
-          beside it, the day at the end. Yours is marked in the margin rather
-          than moved to the other side of the page. */}
-      <div className="menucard menucard--thread">
-        <p className="menucard__head">
-          {t('chat.title')}
-          {fresh.size > 0 && <span className="newcount">{t('chat.newCount', { count: fresh.size })}</span>}
-        </p>
-
+      {/* Your words on the right, theirs on the left, each stopping short of the
+          other side. The colour says which of the two conversations this is:
+          blue for the order, orange for the dish. */}
+      <div className={`thread thread--${side}`}>
+        {fresh.size > 0 && (
+          <p>
+            <span className="newcount">{t('chat.newCount', { count: fresh.size })}</span>
+          </p>
+        )}
         {thread?.length === 0 && <p className="muted">{t('chat.empty')}</p>}
 
-        <ol className="menucard__list">
-          {thread?.map((m) => (
-            <li key={m.message_id} className={`menucard__row${fresh.has(m.message_id) ? ' is-new' : ''}`}>
-              <div className={`menucard__course thread-line${m.is_mine ? ' is-mine' : ''}`}>
-                <span className="menucard__name">
-                  <span className="thread-line__who">
-                    {/* New since the last visit: a dot in the margin, the way
-                        an unread mail is marked. */}
-                    {fresh.has(m.message_id) && (
-                      <span className="newdot" role="img" aria-label={t('chat.new')} />
-                    )}
-                    {m.is_mine
-                      ? t('chat.you')
-                      : (m.other_party_display_name ?? m.other_party_secret_name ?? '')}
-                  </span>
-                  <span className="thread-line__said">{renderBody(m, m.slot_value)}</span>
+        <ol className="thread__list">
+          {thread?.map((m) => {
+            const name = m.other_party_display_name ?? m.other_party_secret_name ?? otherName
+            return (
+              <li
+                key={m.message_id}
+                className={`bubble${m.is_mine ? ' is-mine' : ''}${fresh.has(m.message_id) ? ' is-new' : ''}`}
+              >
+                <span className="bubble__who">
+                  {fresh.has(m.message_id) && <span className="newdot" role="img" aria-label={t('chat.new')} />}
+                  {m.is_mine ? (
+                    t('chat.you')
+                  ) : name ? (
+                    name
+                  ) : (
+                    // Only a name the reader may not know yet is covered, and
+                    // the bar covers a placeholder, never the name itself.
+                    <span className="redact">{t('rounds.chefCovered')}</span>
+                  )}
                 </span>
-
-                {/* Month and day, nothing else. A dinner is planned over days,
-                    not across years, and the year was the widest thing on the
-                    line while being the one part nobody needed. */}
-                <span className="thread-line__day">{m.created_day.slice(5)}</span>
-
-                {!m.is_mine && !m.reported && (
-                  <button
-                    type="button"
-                    className="chat-act"
-                    title={t('chat.report')}
-                    aria-label={t('chat.report')}
-                    onClick={() => onReport(m.message_id)}
-                  >
-                    ⚑
-                  </button>
-                )}
-                {m.reported && <span className="muted thread-line__day">{t('chat.reported')}</span>}
-              </div>
-            </li>
-          ))}
+                <span className="bubble__said">{renderBody(m.body, m.slot_value, m.slot_value_2)}</span>
+                <span className="bubble__foot">
+                  {m.created_day.slice(5)}
+                  {!m.is_mine && !m.reported && (
+                    <button
+                      type="button"
+                      className="chat-act"
+                      title={t('chat.report')}
+                      aria-label={t('chat.report')}
+                      onClick={() => onReport(m.message_id)}
+                    >
+                      ⚑
+                    </button>
+                  )}
+                  {m.reported && <span>{t('chat.reported')}</span>}
+                </span>
+              </li>
+            )
+          })}
         </ol>
       </div>
 
@@ -196,21 +238,44 @@ export function ChatThread({ pairingId, roundId }: { pairingId: string; roundId?
         {category && (
           <div>
             <label htmlFor="chat-template">{t('chat.message')}</label>
-            <select id="chat-template" value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+            <select id="chat-template" value={templateId} onChange={(e) => pickTemplate(e.target.value)}>
               <option value="">{t('chat.pickMessage')}</option>
               {templatesInCategory.map((tpl) => (
                 <option key={tpl.id} value={tpl.id}>
-                  {tpl.body}
+                  {tpl.body.replace(/\{[^}]+\}/g, '…')}
                 </option>
               ))}
             </select>
           </div>
         )}
 
-        {selectedTemplate && selectedTemplate.slot_type !== 'NONE' && (
+        {selectedTemplate?.slot_type === 'INGREDIENT' && (
+          <IngredientField
+            key={`${templateId}-1`}
+            label={t(isSwap(selectedTemplate) ? 'chat.ingredient.use' : 'chat.ingredient.which')}
+            value={slotValue}
+            onChange={setSlotValue}
+            names={isSwap(selectedTemplate) ? baseNames : [...new Set([...recipeNames, ...baseNames])]}
+          />
+        )}
+        {isSwap(selectedTemplate) && (
+          <IngredientField
+            key={`${templateId}-2`}
+            label={t('chat.ingredient.insteadOf')}
+            value={insteadOf}
+            onChange={setInsteadOf}
+            names={recipeNames.length > 0 ? recipeNames : baseNames}
+          />
+        )}
+        {selectedTemplate?.slot_type === 'SHORT_TEXT' && (
           <div>
             <label htmlFor="chat-slot-value">{t('chat.slotValue')}</label>
-            <input id="chat-slot-value" value={slotValue} onChange={(e) => setSlotValue(e.target.value)} />
+            <input
+              id="chat-slot-value"
+              value={slotValue}
+              maxLength={60}
+              onChange={(e) => setSlotValue(e.target.value)}
+            />
           </div>
         )}
 

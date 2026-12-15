@@ -64,6 +64,16 @@
   --env-shadow: 0 1px 1px rgba(120, 60, 30, 0.12), 0 7px 16px rgba(120, 60, 30, 0.16);
   --env-shadow-lift: 0 2px 3px rgba(120, 60, 30, 0.14), 0 12px 24px rgba(120, 60, 30, 0.2);
 
+  /* the two private conversations: the order I placed, the dish I cook */
+  --order-bg: #dcedf7;
+  --order-mine: #bfddee;
+  --order-edge: #8dbbd6;
+  --order-ink: #1f5673;
+  --dish-bg: #fde6cf;
+  --dish-mine: #f9cfa3;
+  --dish-edge: #e3a873;
+  --dish-ink: #8a4310;
+
   /* the marker that covers what you're not meant to know yet */
   --marker: #17120e;
 

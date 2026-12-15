@@ -785,6 +785,13 @@
       "THANKS": "Say thanks",
       "REPLY": "Reply"
     },
+    "ingredient": {
+      "search": "Search or type…",
+      "writeOwn": "Write it yourself: use “{{text}}”",
+      "which": "Which ingredient?",
+      "use": "Use",
+      "insteadOf": "In place of"
+    },
     "limitTitle": "Message break",
     "limitBody": "You have sent 10 messages in the last 30 minutes. Wait a little and you can write more.",
     "newCount_one": "{{count}} new",
@@ -1591,6 +1598,19 @@
     "download": "Save to this device",
     "forget": "Remove from my album",
     "forgetConfirm": "Remove it",
+    "square": {
+      "title": "How it becomes square",
+      "preview": "The photo as it will be sent",
+      "dragHint": "Drag the photo to choose what stays in the square.",
+      "crop": "Crop",
+      "blur": "Whole, blurred",
+      "cloth": "Whole, tablecloth",
+      "grass": "Whole, lawn",
+      "wood": "Whole, wood",
+      "zoom": "Zoom in",
+      "use": "Use this photo",
+      "cancel": "Cancel"
+    },
     "photographer": "Who takes the photograph",
     "photographerMe": "Me, the Executive Chef",
     "handOver": "Hand it over",

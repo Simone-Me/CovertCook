@@ -130,7 +130,9 @@ export const PRESETS: Preset[] = [
       ...DEFAULT_SETUP,
       access: 'CODE_AND_INVITE',
       anonymity: 'ANONYMOUS',
-      requiresApproval: true,
+      // Whoever has the code or an invitation sits down at once. The host can
+      // still turn approval on before opening the dinner.
+      requiresApproval: false,
       slotMode: 'CATEGORIES',
       votingMode: 'LIVE',
       costMode: 'NO_BUDGET',

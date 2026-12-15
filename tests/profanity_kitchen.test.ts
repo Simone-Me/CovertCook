@@ -12,6 +12,9 @@ describe('findProfanity', () => {
     ['cime di rape', 'it'],
     ['chili con carne', 'en'],
     ['farine', 'fr'],
+    ['fagioli, cumino e shiitake', 'it'],
+    ['cumin', 'fr'],
+    ['arroz negro', 'es'],
   ])('lets the kitchen word through: %s (%s)', (text, locale) => {
     expect(findProfanity(text, { locale })).toBeNull()
   })

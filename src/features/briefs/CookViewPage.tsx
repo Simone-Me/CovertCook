@@ -310,7 +310,7 @@ export function CookViewPage() {
       )}
 
       <h2>{t('chat.title')}</h2>
-      <ChatThread pairingId={brief.pairing_id} roundId={roundId} />
+      <ChatThread pairingId={brief.pairing_id} roundId={roundId} side="dish" otherName={brief.sender_display_name} />
     </div>
   )
 }

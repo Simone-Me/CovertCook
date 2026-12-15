@@ -786,6 +786,13 @@
       "THANKS": "Dar las gracias",
       "REPLY": "Responder"
     },
+    "ingredient": {
+      "search": "Busca o escribe…",
+      "writeOwn": "Escríbelo tú: usa «{{text}}»",
+      "which": "¿Qué ingrediente?",
+      "use": "Pon",
+      "insteadOf": "En lugar de"
+    },
     "limitTitle": "Pausa de mensajes",
     "limitBody": "Has enviado 10 mensajes en los últimos 30 minutos. Espera un poco y podrás escribir más.",
     "newCount_one": "{{count}} nuevo",
@@ -1387,6 +1394,19 @@
     "download": "Guardar en este dispositivo",
     "forget": "Quitar de mi álbum",
     "forgetConfirm": "Quitarla",
+    "square": {
+      "title": "Cómo se vuelve cuadrada",
+      "preview": "La foto tal como se enviará",
+      "dragHint": "Arrastra la foto para elegir qué queda en el cuadrado.",
+      "crop": "Recortar",
+      "blur": "Entera, desenfoque",
+      "cloth": "Entera, mantel",
+      "grass": "Entera, césped",
+      "wood": "Entera, madera",
+      "zoom": "Ampliar",
+      "use": "Usar esta foto",
+      "cancel": "Cancelar"
+    },
     "photographer": "Quién hace la fotografía",
     "photographerMe": "Yo, el Executive Chef",
     "handOver": "Pasar la cámara",

@@ -314,14 +314,24 @@ export function ResultsPage() {
       {assignment && (
         <>
           <h2>{t('results.whoCookedForYou')}</h2>
-          <ChatThread pairingId={assignment.pairing_id} roundId={roundId} />
+          <ChatThread
+            pairingId={assignment.pairing_id}
+            roundId={roundId}
+            side="order"
+            otherName={assignment.cook_display_name ?? assignment.cook_secret_name}
+          />
         </>
       )}
 
       {myBrief && (
         <>
           <h2>{t('results.whoYouCookedFor')}</h2>
-          <ChatThread pairingId={myBrief.pairing_id} roundId={roundId} />
+          <ChatThread
+            pairingId={myBrief.pairing_id}
+            roundId={roundId}
+            side="dish"
+            otherName={myBrief.sender_display_name}
+          />
         </>
       )}
     </div>

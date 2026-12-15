@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { PhotoError, preparePhoto } from '../../lib/photo'
+import { openPhoto, PhotoError } from '../../lib/photo'
 import { useAuth } from '../../lib/auth'
+import { PhotoSquareEditor } from './PhotoSquareEditor'
 import type { RoundRow } from './hooks'
 import {
   deletePhotoObject,
@@ -39,7 +40,7 @@ import {
  * for a recipe (0058): being at a dinner is not choosing to keep a picture of
  * it, and an album where everything was chosen is the only kind worth opening.
  *
- * Every file goes through `preparePhoto` before a byte leaves the browser, and
+ * Every file is redrawn by `openPhoto` before a byte leaves the browser, and
  * that is not an optimisation. A phone photograph carries GPS coordinates;
  * uploading one untouched publishes the address of somebody's flat to everybody
  * at the dinner. See lib/photo.ts.
@@ -51,6 +52,8 @@ export function DinnerAlbum({ round }: { round: RoundRow }) {
   const fileInput = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // The photograph being made square, before anything is sent.
+  const [draft, setDraft] = useState<HTMLCanvasElement | null>(null)
   // The picker's pending answer. Held rather than applied, because handing the
   // camera over is a decision somebody makes once and then confirms — a select
   // that acts on change would transfer the right while they were still reading
@@ -107,18 +110,27 @@ export function DinnerAlbum({ round }: { round: RoundRow }) {
     setError(null)
     setBusy(true)
     try {
-      const stripped = await preparePhoto(file)
-      await uploadPhoto(roundId, stripped)
-      await queryClient.invalidateQueries({ queryKey: ['rounds', roundId, 'photos'] })
+      setDraft(await openPhoto(file))
     } catch (err) {
-      if (err instanceof PhotoError) setError(t(`album.errors.${err.problem}`))
-      else {
-        const raw = err instanceof Error ? err.message : ''
-        setError(t(`album.errors.${raw}`, { defaultValue: raw || t('errors.generic') }))
-      }
+      setError(err instanceof PhotoError ? t(`album.errors.${err.problem}`) : t('errors.generic'))
     } finally {
       setBusy(false)
       if (fileInput.current) fileInput.current.value = ''
+    }
+  }
+
+  async function onUse(square: Blob) {
+    setError(null)
+    setBusy(true)
+    try {
+      await uploadPhoto(roundId, square)
+      setDraft(null)
+      await queryClient.invalidateQueries({ queryKey: ['rounds', roundId, 'photos'] })
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : ''
+      setError(t(`album.errors.${raw}`, { defaultValue: raw || t('errors.generic') }))
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -201,7 +213,11 @@ export function DinnerAlbum({ round }: { round: RoundRow }) {
         </p>
       )}
 
-      {canAdd && (
+      {canAdd && draft && (
+        <PhotoSquareEditor photo={draft} busy={busy} onUse={onUse} onCancel={() => setDraft(null)} />
+      )}
+
+      {canAdd && !draft && (
         <>
           {/* `capture` is deliberately absent: at the end of an evening the
               picture worth keeping was usually taken twenty minutes ago, and

@@ -24,6 +24,7 @@ import { BackToTable } from '../../components/BackToTable'
 import { Fold } from '../../components/Fold'
 import { InlineConfirm } from '../../components/InlineConfirm'
 import { formatMoment, machineMoment } from '../../lib/datetime'
+import { decodeIngredients } from '../../lib/ingredients'
 
 /**
  * WHAT IS WAITING FOR THE EXECUTIVE CHEF, AND WHAT CAN BE DONE ABOUT IT.
@@ -100,7 +101,7 @@ export function HostAlertsPage() {
  * the keyboard, the screen reader and find-in-page.
  */
 function AlertCard({ roundId, alert }: { roundId: string; alert: HostAlertDetail }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { profile } = useAuth()
   const queryClient = useQueryClient()
   const locale = profile?.locale ?? 'en'
@@ -208,7 +209,7 @@ function AlertCard({ roundId, alert }: { roundId: string; alert: HostAlertDetail
           {/* WHAT WAS SAID. Above the seat it came from, deliberately: knowing
               the author first is how an opinion of somebody decides whether
               their message was out of line. */}
-          {alert.phrase && <blockquote className="reported__body">{alert.phrase}</blockquote>}
+          {alert.phrase && <blockquote className="reported__body">{decodeIngredients(alert.phrase, i18n.language)}</blockquote>}
 
           {alert.photo_path && <PhotoPeek path={alert.photo_path} />}
 

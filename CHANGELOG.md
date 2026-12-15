@@ -1,9 +1,13 @@
 # History
 
-Short, by month. Details are in git history. All migrations up to `0118` are in
+Short, by month. Details are in git history. All migrations up to `0122` are in
 production.
 
 ## 2026-12
+- Dinner photo: choose the square yourself (drag, zoom), or keep the photo whole on a blurred, tablecloth, lawn or wooden ground; made on the phone.
+- Private messages: "My order" in blue, "My dish" in orange, your words on the right; only the name of who wrote your recipe is barred. The author can answer "Use X in place of Y", from a list of about 270 ingredients read in each one's language, or typed (`0122`).
+- The classic dinner no longer asks the Executive Chef to approve each arrival; approval can still be turned on.
+- The word filter no longer flags beans, cumin, shiitake, or "negro" in Spanish.
 - Phones show the chosen lawn or wooden table too: the cloth lies across the screen, ground in the left-hand triangle.
 - Opening a dinner's link again takes a chef who is already seated straight into the dinner (home if it is archived or cancelled), instead of "this code can't be used".
 - Sign-up: a typed allergy under "Other" is kept (Enter, "Add" or leaving the field); before, it submitted the sign-up form instead.
