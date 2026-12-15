@@ -369,17 +369,12 @@ export function MessagesScreen({ sent, reached }: ScreenProps) {
       <Back />
       <h1>{t('rounds.drawers.messages')}</h1>
       <p className="muted" style={{ margin: 0 }}>{t('tutorial.messages.withCook', { name: cook })}</p>
-      <div className="menucard menucard--thread">
-        <p className="menucard__head">{t('chat.title')}</p>
-        <ol className="menucard__list">
+      <div className="thread thread--order">
+        <ol className="thread__list">
           {lines.map((m, i) => (
-            <li key={i} className="menucard__row">
-              <div className={`menucard__course thread-line${m.mine ? ' is-mine' : ''}`}>
-                <span className="menucard__name">
-                  <span className="thread-line__who">{m.who}</span>
-                  <span className="thread-line__said">{m.what}</span>
-                </span>
-              </div>
+            <li key={i} className={`bubble${m.mine ? ' is-mine' : ''}`}>
+              <span className="bubble__who">{m.who}</span>
+              <span className="bubble__said">{m.what}</span>
             </li>
           ))}
         </ol>

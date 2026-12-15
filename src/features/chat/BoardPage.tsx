@@ -82,7 +82,7 @@ export function BoardPage() {
             you. Stacked under two plain headings they blurred together, so
             each gets its own case with its own name on the lid. */}
         {assignment && (
-          <section className="threadbox">
+          <section className="threadbox threadbox--order">
             <header className="threadbox__lid">
               {/* The real name where the round hands one over — an OPEN
                   dinner, or a SPY host reading their own thread (0073).
@@ -93,12 +93,17 @@ export function BoardPage() {
               </span>
               <span className="threadbox__what">{t('board.myOrder')}</span>
             </header>
-            <ChatThread pairingId={assignment.pairing_id} roundId={roundId} />
+            <ChatThread
+            pairingId={assignment.pairing_id}
+            roundId={roundId}
+            side="order"
+            otherName={assignment.cook_display_name ?? assignment.cook_secret_name}
+          />
           </section>
         )}
 
         {myBrief && (
-          <section className="threadbox">
+          <section className="threadbox threadbox--dish">
             <header className="threadbox__lid">
               {/* Covered on an ANONYMOUS dinner that is still running, and
                   named where the round hands the name over — an OPEN table, a
@@ -115,7 +120,12 @@ export function BoardPage() {
               )}
               <span className="threadbox__what">{t('board.myDish')}</span>
             </header>
-            <ChatThread pairingId={myBrief.pairing_id} roundId={roundId} />
+            <ChatThread
+            pairingId={myBrief.pairing_id}
+            roundId={roundId}
+            side="dish"
+            otherName={myBrief.sender_display_name}
+          />
           </section>
         )}
 

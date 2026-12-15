@@ -17,7 +17,7 @@ Simple and usable without instructions. When in doubt, choose the simple option
 unless safety (allergies) says otherwise.
 
 ## Secret dinner
-1. **Sign-up**: join by code or invitation; the host may approve each person.
+1. **Sign-up**: join by code or invitation; the host may approve each person (off in the classic dinner).
 2. **Lock**: at least 3 players. The host sets courses and "must not cook for" pairs.
 3. **Roulette**: one chain, everyone writes once and receives once.
 4. **Recipes**: delivered as soon as submitted. A sender may offer up to three alternatives.
@@ -44,7 +44,8 @@ not marked that moment is asked to leave or confirm they will come.
   text (280 characters). Max 10 messages per 30 minutes. Messages last 48 hours,
   host notices stay.
 - Report and block on messages; swear words are refused; the host can delete any line.
-- Private threads with your cook and your sender: **ready-made phrases only**.
+- Private threads with your cook (blue) and your sender (orange): **ready-made
+  phrases only**; a blank takes an ingredient, from the list or typed (60 characters).
 
 ## Anonymity
 Random code names (never in join order), covered roster until sign-ups close,
@@ -67,7 +68,7 @@ ingredients, does not compare them with the table's restrictions, and its test
 score (mAP 0.37, target 0.40) is not good enough to be relied on for safety.
 
 ## After the dinner
-Menu-style results, a personal recipe book, one photo per dinner in an album.
+Menu-style results, a personal recipe book, one square photo per dinner in an album.
 Finished dinners are deleted after 21 days; book and album survive.
 
 ## Money

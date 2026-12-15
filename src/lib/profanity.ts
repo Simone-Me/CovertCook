@@ -61,6 +61,7 @@ const EXTRA: Record<string, string[]> = {
 // Rude somewhere, innocent on a menu — in every language.
 const KITCHEN_OK = new Set([
   'con', 'cul', 'bite', 'butt', 'tit', 'tits', 'cock', 'pinche', 'polla', 'fick', 'finocchio',
+  'cumin', 'cumino', 'shiitake', 'fagiolo', 'fagioli', 'fagiolino', 'fagiolini',
 ])
 
 // Rude in one language, ordinary in the writer's: judged in the language the
@@ -72,7 +73,8 @@ const KITCHEN_OK = new Set([
 const LOCALE_OK: Record<string, Set<string>> = {
   en: new Set(['sale', 'sales']),
   it: new Set(['sale', 'rape']),
-  es: new Set(['sale', 'rape']),
+  // "negro" is the colour of chocolate, rice and beans.
+  es: new Set(['sale', 'rape', 'negro', 'negra', 'negros', 'negras']),
   fr: new Set([
     'rape', 'rapes', 'raper', 'rapez', 'rapee', 'rapees', 'rapons', 'rapent', 'rapait', 'rapant',
   ]),

@@ -786,6 +786,13 @@
       "THANKS": "Ringrazia",
       "REPLY": "Rispondi"
     },
+    "ingredient": {
+      "search": "Cerca o scrivi…",
+      "writeOwn": "Scrivilo tu: usa “{{text}}”",
+      "which": "Quale ingrediente?",
+      "use": "Metti",
+      "insteadOf": "Al posto di"
+    },
     "limitTitle": "Pausa messaggi",
     "limitBody": "Hai inviato 10 messaggi negli ultimi 30 minuti. Aspetta un po’ e potrai scriverne altri.",
     "newCount_one": "{{count}} nuovo",
@@ -1387,6 +1394,19 @@
     "download": "Salva su questo dispositivo",
     "forget": "Rimuovi dal mio album",
     "forgetConfirm": "Rimuovila",
+    "square": {
+      "title": "Come diventa quadrata",
+      "preview": "La foto come verrà inviata",
+      "dragHint": "Trascina la foto per scegliere cosa resta nel quadrato.",
+      "crop": "Ritaglia",
+      "blur": "Intera, sfocato",
+      "cloth": "Intera, tovaglia",
+      "grass": "Intera, prato",
+      "wood": "Intera, legno",
+      "zoom": "Ingrandisci",
+      "use": "Usa questa foto",
+      "cancel": "Annulla"
+    },
     "photographer": "Chi scatta la fotografia",
     "photographerMe": "Io, l'Executive Chef",
     "handOver": "Passa la macchina",

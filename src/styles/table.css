@@ -1467,59 +1467,129 @@
 }
 
 /* ---------------------------------------------------------------------------
- * The private conversation, laid out as a menu.
- *
- * Same card, same rules, different content: one column of lines, the speaker
- * in small caps, the day at the end. The alternative — two columns of pale
- * bubbles inside an already-folded panel — was the least readable surface in
- * the app, because alternating alignment means no two lines start in the same
- * place and the eye has to find the beginning of every one of them.
+ * The private conversations: blue for the order, orange for the dish. Yours on
+ * the right, theirs on the left; neither reaches the far side.
  * ------------------------------------------------------------------------- */
 
-.menucard--thread .menucard__head {
-  text-align: left;
+.thread--order,
+.threadbox--order {
+  --side-bg: var(--order-bg);
+  --side-mine: var(--order-mine);
+  --side-edge: var(--order-edge);
+  --side-ink: var(--order-ink);
 }
 
-.thread-line {
-  align-items: baseline;
-  gap: 6px;
+.thread--dish,
+.threadbox--dish {
+  --side-bg: var(--dish-bg);
+  --side-mine: var(--dish-mine);
+  --side-edge: var(--dish-edge);
+  --side-ink: var(--dish-ink);
 }
 
-.thread-line .menucard__name {
-  flex: 1;
-  min-width: 0;
+.thread {
+  padding: 12px;
+  border: 1px solid var(--side-edge);
+  border-radius: var(--radius-paper);
+  background: var(--side-bg);
 }
 
-.thread-line__who {
-  margin-right: 6px;
-  font-size: 10.5px;
+.thread > p {
+  margin: 0 0 8px;
+}
+
+.thread__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.bubble {
+  max-width: 88%;
+  padding: 7px 11px;
+  border: 1px solid var(--side-edge);
+  border-radius: var(--radius);
+  background: var(--paper-solid);
+  overflow-wrap: anywhere;
+}
+
+.bubble.is-mine {
+  align-self: flex-end;
+  background: var(--side-mine);
+}
+
+.bubble__who,
+.bubble__said {
+  display: block;
+}
+
+.bubble__who {
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--side-ink);
 }
 
-.thread-line__said {
+.bubble.is-mine .bubble__who {
+  text-align: right;
+}
+
+.bubble__said {
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
-.thread-line__day {
-  flex: none;
-  font-size: 10px;
-  color: var(--text-muted);
+.bubble.is-new .bubble__said {
+  font-weight: 700;
+}
+
+.bubble__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--side-ink);
   font-variant-numeric: tabular-nums;
 }
 
-/* Your own line, marked in the margin. Moving it to the other side of the page
-   is what a chat does; a menu says whose course it is without reflowing. */
-.thread-line.is-mine {
-  padding-left: 8px;
-  border-left: 3px solid var(--accent);
+/* An ingredient: type, or pick from the list under the field. */
+.inglist {
+  margin: 4px 0 0;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-paper);
+  background: var(--paper-solid);
 }
 
-.thread-line.is-mine .thread-line__who {
+.inglist button {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+}
+
+.inglist button:hover,
+.inglist button:focus-visible {
+  background: var(--env);
+}
+
+.inglist .inglist__own {
   color: var(--accent);
+  font-weight: 700;
 }
 
 /* A confirmation that stays on the page, shown where the decision was taken.
@@ -1967,8 +2037,8 @@
   gap: 10px;
   margin: 0 -14px 12px;
   padding: 10px 14px;
-  background: var(--env);
-  border-bottom: 1px solid var(--env-edge);
+  background: var(--side-bg);
+  border-bottom: 1px solid var(--side-edge);
 }
 
 .threadbox__who {
@@ -1981,7 +2051,8 @@
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  font-weight: 700;
+  color: var(--side-ink);
 }
 
 /* ---------------------------------------------------------------------------
@@ -4355,10 +4426,6 @@
   animation: newdot-pulse 1.6s ease-in-out 3;
 }
 
-.menucard__row.is-new .thread-line__said {
-  font-weight: 700;
-}
-
 @keyframes newdot-pulse {
   50% {
     transform: scale(1.5);
@@ -5209,6 +5276,31 @@ button.backdrops__pick.is-on {
   border-radius: 5px;
   border: 1px solid var(--border);
   background: var(--bg);
+}
+
+/* The photograph being made square (PhotoSquareEditor). */
+.squarephoto {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-paper);
+}
+
+.squarephoto.is-movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.backdrops__swatch.is-crop {
+  border: 2px dashed var(--text-muted);
+}
+
+.backdrops__swatch.is-blur {
+  background: radial-gradient(circle, #fffcf6 25%, #dcc9a6 60%, #b98f5e);
 }
 
 .backdrops__swatch.is-grass {

@@ -1118,11 +1118,18 @@ export async function getMessageTemplates(locale: string) {
   return (data ?? []) as MessageTemplate[]
 }
 
-export async function sendMessage(input: { pairingId: string; templateId: string; slotValue: string | null }) {
+export async function sendMessage(input: {
+  pairingId: string
+  templateId: string
+  slotValue: string | null
+  /** Only the phrase that swaps one ingredient for another has one (0122). */
+  slotValue2?: string | null
+}) {
   const res = await guardedRpc('send_message', {
     p_pairing_id: input.pairingId,
     p_template_id: input.templateId,
     p_slot_value: input.slotValue,
+    ...(input.slotValue2 ? { p_slot_value_2: input.slotValue2 } : {}),
   })
   const rows = unwrap<{ message_id: string; created_day: string }[]>(res)
   return rows[0]
@@ -1134,6 +1141,7 @@ export interface ThreadMessage {
   category: MessageCategory
   body: string
   slot_value: string | null
+  slot_value_2?: string | null
   created_day: string
   read_at: string | null
   reported: boolean

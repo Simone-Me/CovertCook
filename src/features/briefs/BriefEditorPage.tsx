@@ -860,7 +860,12 @@ export function BriefEditorPage() {
       {assignment && (
         <>
           <h2>{t('chat.title')}</h2>
-          <ChatThread pairingId={assignment.pairing_id} roundId={roundId} />
+          <ChatThread
+            pairingId={assignment.pairing_id}
+            roundId={roundId}
+            side="order"
+            otherName={assignment.cook_display_name ?? assignment.cook_secret_name}
+          />
         </>
       )}
     </div>
