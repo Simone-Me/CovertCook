@@ -7,10 +7,13 @@ import { useAuth } from '../../lib/auth'
 import { InlineConfirm } from '../../components/InlineConfirm'
 import {
   applySetup,
+  COST_CHOICES,
   DEFAULT_SETUP,
   eventKind,
+  needsAmount,
   PRESETS,
   setupFromAnswers,
+  type CostChoice,
   type EventAnswers,
   type RoundSetup,
 } from '../../lib/roundSetup'
@@ -46,11 +49,9 @@ const CHOICES: Record<Question, { key: string; value: EventAnswers[Question] }[]
     { key: 'yes', value: 'NAMES' },
     { key: 'host', value: 'HOST' },
   ],
-  costs: [
-    { key: 'OWN', value: 'OWN' },
-    { key: 'SHARED', value: 'SHARED' },
-    { key: 'BUDGET', value: 'BUDGET' },
-  ],
+  // Worded by costs.mode, the same four lines the long form and the dinner's
+  // own pages use: one decision, one set of names.
+  costs: COST_CHOICES.map((c) => ({ key: c, value: c })),
 }
 
 /** Where the conversation is. `q` is the question on screen while answering. */
@@ -137,7 +138,7 @@ export function CreateWithChef() {
   function answer(q: Question, value: EventAnswers[Question]) {
     const next = { ...answers, [q]: value }
     setAnswers(next)
-    if (q === 'costs' && value === 'BUDGET') return
+    if (q === 'costs' && needsAmount(value as CostChoice)) return
     const i = QUESTIONS.indexOf(q)
     if (i < QUESTIONS.length - 1) go({ at: 'questions', q: i + 1 })
     else finishQuestions({ ...next, budget } as EventAnswers)
@@ -276,7 +277,7 @@ export function CreateWithChef() {
   // ---- 2b. Four questions, one at a time ----
   if (stage.at === 'questions') {
     const q = QUESTIONS[stage.q]
-    const waitingForBudget = q === 'costs' && answers.costs === 'BUDGET'
+    const waitingForBudget = q === 'costs' && needsAmount(answers.costs)
     const budgetOk = /^\d+([.,]\d{1,2})?$/.test(budget.trim())
     return (
       <ChefSheet
@@ -294,8 +295,8 @@ export function CreateWithChef() {
         {CHOICES[q].map((c) => (
           <Answer
             key={c.key}
-            label={t(`rounds.questions.${q}.${c.key}`)}
-            hint={t(`rounds.questions.${q}.${c.key}Hint`)}
+            label={t(q === 'costs' ? `costs.mode.${c.key}` : `rounds.questions.${q}.${c.key}`)}
+            hint={t(q === 'costs' ? `costs.mode.${c.key}Hint` : `rounds.questions.${q}.${c.key}Hint`)}
             picked={answers[q] === c.value}
             onClick={() => answer(q, c.value)}
           />

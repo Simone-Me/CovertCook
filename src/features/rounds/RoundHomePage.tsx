@@ -5,9 +5,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../lib/auth'
 import { supabase } from '../../lib/supabase'
 import { useRound, useRoundMembers } from './hooks'
+import { useMenuPoll } from './useMenuPoll'
 import { RoundProgress } from './RoundProgress'
-import { TableProps } from './TableProps'
 import { MyWarnings } from './MyWarnings'
+import { HostOffersForMe } from './HostOffer'
+import { costChoiceOf } from '../../lib/roundSetup'
 import { fromCents, getChain, roundDeletesAt, setMyGuest } from '../../lib/rpc'
 import { tableThemeClass } from '../../lib/themes'
 import { Envelope } from './Envelope'
@@ -33,6 +35,7 @@ import { DietaryPanelGrid } from './DietaryPanelGrid'
 import { CostsPanel } from './CostsPanel'
 import { ChosenDateNotice, DatePollPanel } from './DatePollPanel'
 import { SharedMenuPanel } from './SharedMenuPanel'
+import { MenuPollPanel, MenuPollSwitch } from './MenuPoll'
 import {
   accessAdmitsCode,
   accessAdmitsInvites,
@@ -74,7 +77,7 @@ import {
   type VotingMode,
 } from '../../lib/rpc'
 
-type OpenDrawer = 'chefs' | 'allergies' | 'info' | 'costs' | 'menu' | 'when' | 'sharedMenu' | null
+type OpenDrawer = 'chefs' | 'allergies' | 'info' | 'costs' | 'menu' | 'when' | 'sharedMenu' | 'menuPoll' | null
 
 // The same order the creation form asks in, so a host meets the four choices
 // laid out the way they first met them.
@@ -193,12 +196,19 @@ export function RoundHomePage() {
 
   // The fridge half of the Messages mark. Chef outranks fridge, so this is
   // only ever consulted when no chef is waiting — see messageMark below.
+  // From the first day: the fridge opens with the seat (0123).
   const { data: boardUnread } = useQuery({
     queryKey: ['rounds', roundId, 'board-unread'],
-    enabled: !!roundId && !!round && ROUND_PHASE_ORDER.indexOf(round.status) >= ROUND_PHASE_ORDER.indexOf('ASSIGNED'),
+    enabled: !!roundId && !!round,
     queryFn: () => getBoardUnread(roundId as string),
     refetchInterval: 30000,
   })
+
+  const { data: menuPoll } = useMenuPoll(
+    roundId,
+    round?.dinner_kind === 'SHARED_MENU' &&
+      ROUND_PHASE_ORDER.indexOf(round.status) >= ROUND_PHASE_ORDER.indexOf('DINNER'),
+  )
 
   // Ends a vote that is already over. Runs for everyone in the round, not the
   // host alone, and the RPC does nothing unless every eligible member has
@@ -360,8 +370,10 @@ export function RoundHomePage() {
     ? `${chefLine} — ${t('rounds.executiveChef')} : ${hostName}`
     : chefLine
   const pendingCount = pendingMembers?.length ?? 0
+  // An Executive Chef cannot become a guest, but a guest can be handed the
+  // role (0124) and may still step back out of being one.
   const canBeGuest =
-    !isHost && myMembership?.status === 'ACTIVE' && round.status === 'OPEN' && round.guests_allowed
+    (!isHost || !!myMembership?.is_guest) && myMembership?.status === 'ACTIVE' && round.status === 'OPEN' && (round.guests_allowed || myMembership.is_guest)
 
   // While the door is open the server sends no names but your own (0032), so
   // the list is seats rather than people. Everyone is uncovered at the same
@@ -432,6 +444,9 @@ export function RoundHomePage() {
   // One reason per envelope for why it can't be opened yet, so a dimmed
   // drawer explains itself instead of just being unavailable.
   const waitBrief = !assigned && !shared ? t('rounds.waiting.assignment') : undefined
+  // The fridge needs a seat and nothing else (0123); the private threads
+  // inside wait for the roulette by themselves.
+  const waitMessages = !isHost && !myMembership?.approved ? t('rounds.waiting.approval') : undefined
   // A recipe now lands the moment its author submits it (0035), so the drawer
   // opens as soon as the roulette has run. Waiting for BRIEFS_CLOSED here was
   // the last place still holding recipes back a whole phase — the server had
@@ -694,8 +709,6 @@ export function RoundHomePage() {
     // papers, envelopes and documents on top of it keep their own colours,
     // because paper on a dark table is still paper.
     <div className={`cloth table-scene ${tableThemeClass(round.table_theme)}`}>
-      <TableProps status={round.status} />
-
       <div className="stack" style={{ position: 'relative', zIndex: 2, gap: 11 }}>
         <div className="paper">
           <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -749,6 +762,9 @@ export function RoundHomePage() {
             a moderation notice that never happened. */}
         <MyWarnings roundId={roundId as string} />
 
+        {/* The Executive Chef asks this person to take over (0124). */}
+        {!isHost && <HostOffersForMe roundId={roundId as string} />}
+
         {error && <div className="error">{error}</div>}
 
         {/* Everyone's clock, not the host's. A deadline only the Executive
@@ -768,6 +784,11 @@ export function RoundHomePage() {
         {isHost && (
           <HostPass
             status={round.status}
+            hint={
+              shared
+                ? t(`sharedMenu.pass.${round.status}`, { defaultValue: t(`rounds.pass.phase.${round.status}`) })
+                : undefined
+            }
             waiting={passWaiting}
             help={<p className="muted" style={{ margin: 0 }}>{t('rounds.pass.explain')}</p>}
           >
@@ -837,7 +858,7 @@ export function RoundHomePage() {
         {/* Second in the pass, and only a line: it is a thing to look at, not
             a thing to do, so it should not carry the weight of a button the
             width of the card. */}
-        {assigned && (
+        {assigned && !shared && (
           <Link to={`/rounds/${roundId}/chain`} className="pass__link">
             <Icon name="chain" size={22} />
             <span>
@@ -849,7 +870,7 @@ export function RoundHomePage() {
         {/* Said on the pass, without opening the chain: somebody who arrived
             after the roulette is seated but is in nobody's loop. Only a
             count — names stay behind the reveal. */}
-        {assigned && missingFromChain > 0 && (
+        {assigned && !shared && missingFromChain > 0 && (
           <Link to={`/rounds/${roundId}/chain`} className="pass__link pass__link--alert">
             <Icon name="chain" size={22} />
             <span>{t('chain.missing', { count: missingFromChain })}</span>
@@ -924,10 +945,14 @@ export function RoundHomePage() {
         {(round.status === 'LOCKED' || round.status === 'ASSIGNED' || round.status === 'BRIEFS_CLOSED') &&
           roundId && !shared && <MenuVisibilityPanel roundId={roundId} value={round.menu_visibility} />}
 
+        {/* A menu cooked together has its own small vote, off until it is
+            switched on here (0126). */}
+        {roundId && shared && round.status === 'DINNER' && <MenuPollSwitch roundId={roundId} />}
+
         {/* A hand-counted dinner has no deadline, no progress count and no
             ballots to wait for — it has a person with a phone and a room. So
             the whole online apparatus is replaced by one line and one way in. */}
-        {(round.status === 'DINNER' || round.status === 'VOTING') && round.voting_mode === 'MANUAL' && (
+        {((round.status === 'DINNER' && !shared) || round.status === 'VOTING') && round.voting_mode === 'MANUAL' && (
           <div className="stack">
             <span className="pass__section-title">{t('rounds.actions.voting')}</span>
             <PassNote short={t('vote.manual.chosen')} long={t('rounds.voting.MANUALHint')} />
@@ -983,7 +1008,7 @@ export function RoundHomePage() {
             The moment a method is chosen the round stops being voteless — 
             `voting_enabled` is generated from `voting_mode` — so the button to
             open the vote and the ballot envelope below appear on their own. */}
-        {(round.status === 'DINNER' || round.status === 'VOTING') &&
+        {((round.status === 'DINNER' && !shared) || round.status === 'VOTING') &&
           round.voting_mode !== 'MANUAL' && (
           <div className="stack">
             <span className="pass__section-title">{t('rounds.actions.voting')}</span>
@@ -1219,6 +1244,11 @@ export function RoundHomePage() {
                   names are the app's vocabulary, the action is the host's. */}
               {shared && round.status === 'LOCKED'
                 ? t('sharedMenu.startDinner')
+                : shared && round.status === 'OPEN'
+                  ? t('sharedMenu.closeDoor')
+                  : // No vote to open: the next thing is the end of the evening.
+                    round.status === 'DINNER' && nextPhase === 'RESULTS'
+                    ? t('rounds.pass.endDinner')
                 : t(`rounds.pass.go.${round.status}`, {
                     defaultValue: `${t('actions.next')} → ${t(`rounds.phase.${nextPhase}`)}`,
                   })}
@@ -1510,6 +1540,7 @@ export function RoundHomePage() {
           // order is yours to write.
           meta={assigned ? t(`briefs.state.${briefState}`) : t('rounds.drawers.myRecipeMeta')}
           waitingFor={waitBrief}
+          done={briefState === 'sent'}
           to={`/rounds/${roundId}/brief`}
           tilt={2}
         />
@@ -1529,18 +1560,38 @@ export function RoundHomePage() {
         <Envelope
           icon={<Icon name="messages" />}
           name={t('rounds.drawers.messages')}
-          meta={t('rounds.drawers.messagesMeta')}
+          meta={t(shared ? 'rounds.drawers.messagesMetaShared' : 'rounds.drawers.messagesMeta')}
           badge={messageMark}
-          waitingFor={waitBrief}
+          waitingFor={waitMessages}
           to={`/rounds/${roundId}/messages`}
           tilt={4}
         />
+
+        {/* The shared menu's vote: there only once it has been opened. */}
+        {roundId && shared && menuPoll && (menuPoll.cook || menuPoll.dish) && (
+          <Envelope
+            icon={<Icon name={menuPoll.closed ? 'winner' : 'ballot'} />}
+            name={t(menuPoll.closed ? 'menuPoll.results' : 'menuPoll.title')}
+            meta={[menuPoll.cook && t('menuPoll.question.COOK'), menuPoll.dish && t('menuPoll.question.DISH')]
+              .filter(Boolean)
+              .join(' · ')}
+            badge={
+              !menuPoll.closed && ((menuPoll.cook && !menuPoll.mine.COOK) || (menuPoll.dish && !menuPoll.mine.DISH))
+                ? '!'
+                : undefined
+            }
+            tilt={1}
+            onOpen={() => toggle('menuPoll')}
+          >
+            {open === 'menuPoll' && <MenuPollPanel roundId={roundId} />}
+          </Envelope>
+        )}
 
         {/* Hidden entirely, not dimmed, when this round will never vote.
             Where it leads depends on how this dinner votes: a hand-counted
             round has no online ballot at all, so sending everybody to one was
             the envelope contradicting the choice the host had just made. */}
-        {round.voting_mode !== 'DISABLED' && (
+        {round.voting_mode !== 'DISABLED' && (!shared || resultsOpen) && (
           <Envelope
             icon={<Icon name={resultsOpen ? 'winner' : round.voting_mode === 'MANUAL' ? 'hands' : 'ballot'} />}
             name={t(resultsOpen ? 'rounds.drawers.results' : 'rounds.drawers.vote')}
@@ -1552,6 +1603,7 @@ export function RoundHomePage() {
                 ? t('vote.manual.atTheTable')
                 : undefined)
             }
+            soon={!!waitVote}
             to={
               resultsOpen
                 ? `/rounds/${roundId}/results`
@@ -1581,19 +1633,22 @@ export function RoundHomePage() {
           {open === 'allergies' && <DietaryPanelGrid entries={dietaryPanel} />}
         </Envelope>
 
-        {/* Only where the dinner actually splits its costs. An envelope that
-            says "nothing here" is an envelope people open once and resent. */}
-        {round.cost_mode === 'SHARED' && (
+        {/* Only where something was agreed about money: shared costs, or a
+            ceiling on its own (0125). An envelope that says "nothing here" is
+            an envelope people open once and resent. */}
+        {costChoiceOf(round) !== 'NONE' && (
           <Envelope
             icon={<Icon name="costs" />}
             name={t('rounds.drawers.costs')}
-            meta={
-              round.budget_per_head !== null
-                ? t('costs.perHead', {
-                    amount: fromCents(round.budget_per_head, profile?.locale ?? 'en', round.currency),
-                  })
-                : undefined
-            }
+            meta={[
+              t(`costs.mode.${costChoiceOf(round)}`),
+              round.budget_per_head !== null &&
+                t('costs.perHead', {
+                  amount: fromCents(round.budget_per_head, profile?.locale ?? 'en', round.currency),
+                }),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
             tilt={2}
             onOpen={() => toggle('costs')}
           >
@@ -1601,6 +1656,7 @@ export function RoundHomePage() {
               <CostsPanel
                 roundId={roundId as string}
                 status={round.status}
+                shared={round.cost_mode === 'SHARED'}
                 budgetPerHead={round.budget_per_head}
                 currency={round.currency}
                 isHost={isHost}

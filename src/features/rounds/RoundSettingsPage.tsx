@@ -10,10 +10,13 @@ import { Fold } from '../../components/Fold'
 import { ExclusionsList } from './ExclusionsPanel'
 import { useFilRougeLabel } from '../../lib/filRouge'
 import { PhaseMenu } from './PhaseMenu'
+import { HandOverHost } from './HostOffer'
+import { costChoiceOf } from '../../lib/roundSetup'
 import { InlineConfirm } from '../../components/InlineConfirm'
 import { EveningSettings } from './EveningOptions'
 import {
   advancePhase,
+  fromCents,
   previousPhaseFor,
   updateRoundDetails,
   getSlots,
@@ -343,11 +346,11 @@ export function RoundSettingsPage() {
 
             <dt>{t('costs.label')}</dt>
             <dd>
-              {round.cost_mode === 'NONE'
-                ? t('costs.mode.NONE')
-                : round.budget_per_head != null
-                  ? `${t('costs.mode.BUDGET')} · ${round.budget_per_head} ${round.currency}`
-                  : t('costs.mode.NO_BUDGET')}
+              {t(`costs.mode.${costChoiceOf(round)}`)}
+              {round.budget_per_head !== null &&
+                ` · ${t('costs.perHead', {
+                  amount: fromCents(round.budget_per_head, profile?.locale ?? 'en', round.currency),
+                })}`}
             </dd>
 
             <dt>{t('filRouge.label')}</dt>
@@ -405,8 +408,14 @@ export function RoundSettingsPage() {
         </div>
       </Fold>
 
-      {canCancel && (
-        <Fold title={t('rounds.settings.dangerZone')}>
+      <Fold title={t('rounds.settings.dangerZone')}>
+          {/* Handing the role over: possible as long as there is a dinner to
+              run, results included — somebody still has to publish them. */}
+          <div className="card stack card--danger" style={{ marginBottom: 12 }}>
+            <HandOverHost roundId={round.id} />
+          </div>
+          {canCancel && (
+          <>
           {/* The same red border the account deletion carries in the profile.
               Cancelling a dinner ends it for everyone at it — the recipes, the
               chain, the messages — and it was sitting in a plain card that
@@ -434,8 +443,9 @@ export function RoundSettingsPage() {
               </button>
             )}
           </div>
-        </Fold>
-      )}
+          </>
+          )}
+      </Fold>
     </div>
   )
 }

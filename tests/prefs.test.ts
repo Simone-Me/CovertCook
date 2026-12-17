@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { DEFAULT_TEXT_STEP, getTextStep, sizeName } from '../src/lib/prefs'
+import { DEFAULT_TEXT_STEP, getHolder, getTextStep, sizeName } from '../src/lib/prefs'
 
 const store = new Map<string, string>()
 globalThis.localStorage = {
@@ -27,5 +27,20 @@ describe('text size preference', () => {
   it('ignores garbage', () => {
     store.set('covertcook.textStep', 'big')
     expect(getTextStep()).toBe(DEFAULT_TEXT_STEP)
+  })
+})
+
+describe('how the drawers are drawn', () => {
+  afterEach(() => store.clear())
+
+  it('is envelopes until somebody chooses', () => {
+    expect(getHolder()).toBe('envelopes')
+    store.set('covertcook.holder', 'plates')
+    expect(getHolder()).toBe('envelopes')
+  })
+
+  it('keeps the choice', () => {
+    store.set('covertcook.holder', 'trays')
+    expect(getHolder()).toBe('trays')
   })
 })

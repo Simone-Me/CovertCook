@@ -23,6 +23,7 @@ import { ShareMenuCard } from './ShareMenuCard'
 import { useFilRougeLabel } from '../../lib/filRouge'
 import { getFilRouge, getRevealedChain } from '../../lib/rpc'
 import { DinnerAlbum } from '../rounds/DinnerAlbum'
+import { MenuPollPanel } from '../rounds/MenuPoll'
 
 /**
  * The evening, printed as the menu it was.
@@ -237,6 +238,9 @@ export function ResultsPage() {
           </div>
         ))}
       </div>
+
+      {/* A menu cooked together: who the table voted for, if it did (0126). */}
+      {round?.dinner_kind === 'SHARED_MENU' && roundId && <MenuPollPanel roundId={roundId} />}
 
       {/* The evening as one picture, and a box that says what goes on it.
           Under the menu, for the same reason the recipe switch is: the menu is

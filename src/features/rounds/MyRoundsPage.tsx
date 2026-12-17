@@ -9,6 +9,7 @@ import { getMyInvitations, respondToInvitation } from '../../lib/rpc'
 import { peekJoinCode } from '../../lib/pendingJoin'
 import { tutorialSeen } from '../../lib/tutorialSeen'
 import { HowItWorks } from './HowItWorks'
+import { HostOffersForMe } from './HostOffer'
 import { Fold } from '../../components/Fold'
 
 function RoundCard({ round, isHost }: { round: MyRoundRow; isHost: boolean }) {
@@ -153,6 +154,8 @@ export function MyRoundsPage() {
       {error && <div className="error">{error}</div>}
 
       {leftName && <p className="notice">{t('rounds.left.done', { name: leftName })}</p>}
+
+      <HostOffersForMe />
 
       {/* Shown only when there's something in it — an empty inbox on a
           first-run screen is noise, not reassurance. */}

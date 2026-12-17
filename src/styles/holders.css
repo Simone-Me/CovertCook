@@ -1,0 +1,448 @@
+/* What the drawers of a dinner are drawn as (Profile → Display, lib/prefs.ts).
+ *
+ * The envelopes of table.css are the default and carry no attribute. Each of
+ * the four below restyles the same markup, all the drawers at once: order
+ * slips, chopping boards, enamel trays, folded tea towels. Only paint: no
+ * extra elements, no pictures, no filters.
+ *
+ *   --h-face    what it is made of          --h-faded   the same, not yet / done
+ *   --h-inset   its rim and bevels          --h-ring    the pass asking for you
+ */
+html[data-holder] .env {
+  --h-ring: 0 0 0 0 transparent;
+  --dim: linear-gradient(transparent, transparent);
+  isolation: isolate;
+  min-height: 70px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  background: var(--dim), var(--h-face);
+  border: 0;
+  color: var(--h-ink);
+  box-shadow: var(--h-inset), var(--h-ring), var(--env-shadow);
+}
+
+html[data-holder] .env:hover:not(.env--waiting),
+html[data-holder] .env:focus-visible:not(.env--waiting) {
+  box-shadow: var(--h-inset), var(--h-ring), var(--env-shadow-lift);
+}
+
+html[data-holder] .env:focus-visible {
+  outline: 3px solid #1f5fbf;
+  outline-offset: 3px;
+}
+
+html[data-holder] .env::before,
+html[data-holder] .env::after {
+  content: none;
+}
+
+html[data-holder] .env .env__name {
+  color: var(--h-ink);
+}
+
+html[data-holder] .env .env__meta {
+  color: var(--h-ink-soft);
+  opacity: 1;
+}
+
+html[data-holder] .env .env__ico {
+  background: none;
+}
+
+/* Not yet, or already done: the same object, bleached. Never see-through, so
+ * the words read the same on the cloth, on the lawn and in the dark. */
+html[data-holder] .env:is(.env--waiting, .env--done) {
+  opacity: 1;
+  background: var(--dim), var(--h-faded);
+  --env-shadow: 0 1px 2px rgba(60, 20, 10, 0.18);
+}
+
+html[data-holder] .env:is(.env--waiting, .env--done) .env__ico {
+  opacity: 0.45;
+}
+
+html[data-holder] .env--waiting .env__name {
+  opacity: 0.75;
+}
+
+html[data-holder] .env--waiting.is-explained .env__meta {
+  color: #000;
+}
+
+/* The pass: the same object in the kitchen's steel blue. */
+html[data-holder] .env--pass {
+  padding: 0;
+}
+
+html[data-holder] .env--pass .env__face {
+  min-height: 70px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+}
+
+html[data-holder] .env--pass.is-waiting {
+  --h-ring: 0 0 0 2px rgba(198, 32, 44, 0.45);
+}
+
+/* ---- Order slips -----------------------------------------------------------
+ * A slip starts with a straight edge and is cut off with teeth. Opening one
+ * tears it: the head and what is under it are two pieces of the same paper,
+ * and the bottom of one follows the top of the other (--torn-over and
+ * --torn-under are the two sides of a single line), a few pixels apart.
+ *
+ * The paper is a layer behind the words (masking the words too would cut
+ * them), and a second one under it is its shadow by day and its lit edge in
+ * the evening. The pass is one element holding both, so its face is the head
+ * and its inside is the rest. */
+html[data-holder='tickets'] {
+  --tooth: conic-gradient(from -45deg at 50% 100%, transparent, #000 1deg 89deg, transparent 90deg);
+  --solid: linear-gradient(#000, #000);
+  --torn-over: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='14'%3E%3Cpath d='M0 0 L0 7 L7 5.0 L14 9.8 L19 2.6 L30 10.5 L37 8.2 L48 10.5 L55 5.4 L64 10.6 L73 8.5 L82 8.1 L89 4.1 L94 10.6 L105 2.3 L112 12.0 L116 4.5 L121 7.3 L125 3.4 L132 7.7 L137 2.7 L144 9.5 L151 2.3 L162 6.3 L169 6.0 L173 8.0 L180 2.6 L187 10.0 L192 3.5 L199 9.7 L205 5.0 L214 9.2 L219 2.7 L228 9.0 L233 7.4 L240 7 L240 0Z'/%3E%3C/svg%3E");
+  --torn-under: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='14'%3E%3Cpath d='M0 14 L0 7 L7 5.0 L14 9.8 L19 2.6 L30 10.5 L37 8.2 L48 10.5 L55 5.4 L64 10.6 L73 8.5 L82 8.1 L89 4.1 L94 10.6 L105 2.3 L112 12.0 L116 4.5 L121 7.3 L125 3.4 L132 7.7 L137 2.7 L144 9.5 L151 2.3 L162 6.3 L169 6.0 L173 8.0 L180 2.6 L187 10.0 L192 3.5 L199 9.7 L205 5.0 L214 9.2 L219 2.7 L228 9.0 L233 7.4 L240 7 L240 14Z'/%3E%3C/svg%3E");
+}
+
+html[data-holder='tickets'] :is(.env, .env + .letter) {
+  --h-face: #fffefa;
+  --h-faded: #eceae5;
+  --h-ink: #26231f;
+  --h-ink-soft: #5d574f;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+html[data-holder='tickets'] .env {
+  padding: 12px 14px 18px 16px;
+}
+
+html[data-holder='tickets'] .env:hover:not(.env--waiting),
+html[data-holder='tickets'] .env:focus-visible:not(.env--waiting) {
+  box-shadow: none;
+}
+
+html[data-holder='tickets'] .env:is(.env--waiting, .env--done) {
+  --h-face: var(--h-faded);
+  background: none;
+}
+
+html[data-holder='tickets'] :is(.env--pass, .env--hostonly, .env--hostonly + .letter) {
+  --h-face: #e2e9ef;
+  --h-ink: #1f2c38;
+  --h-ink-soft: #3f4f5d;
+}
+
+html[data-holder='tickets'] .env--pass {
+  padding: 0;
+}
+
+html[data-holder='tickets'] .env--pass > .env__face {
+  padding: 12px 14px 18px 16px;
+}
+
+html[data-holder='tickets'] :is(.env + .letter, .env--pass > :is(.env__face, .pass)) {
+  position: relative;
+  isolation: isolate;
+}
+
+html[data-holder='tickets'] :is(.env:not(.env--pass), .env + .letter, .env--pass > :is(.env__face, .pass)) {
+  --cut:
+    var(--solid) 0 0 / 100% calc(100% - 6.5px) no-repeat,
+    var(--tooth) 50% 100% / 12px 8px repeat-x;
+}
+
+html[data-holder='tickets'] :is(.env:not(.env--pass), .env + .letter, .env--pass > :is(.env__face, .pass))::before,
+html[data-holder='tickets'] :is(.env:not(.env--pass), .env + .letter, .env--pass > :is(.env__face, .pass))::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  clip-path: none;
+  opacity: 1;
+  background: var(--dim, linear-gradient(transparent, transparent)), var(--h-face);
+  -webkit-mask: var(--cut);
+  mask: var(--cut);
+}
+
+html[data-holder='tickets'] :is(.env:not(.env--pass), .env + .letter, .env--pass > :is(.env__face, .pass))::after {
+  z-index: -2;
+  inset: var(--slip-inset, 0);
+  background: var(--slip-under, rgba(60, 20, 10, 0.26));
+  box-shadow: none;
+  transform: var(--slip-shift, translateY(3px));
+}
+
+/* Torn open: the two sides of the same line. */
+html[data-holder='tickets'] :is(.env[aria-expanded='true']:not(.env--waiting), .env--pass[open] > .env__face) {
+  --cut:
+    var(--solid) 0 0 / 100% calc(100% - 12.5px) no-repeat,
+    var(--torn-over) 0 100% / 240px 14px repeat-x;
+  padding-bottom: 22px;
+}
+
+html[data-holder='tickets'] :is(.env + .letter, .env--pass > .pass) {
+  --cut:
+    var(--torn-under) 0 0 / 240px 14px repeat-x,
+    var(--solid) 0 12.5px / 100% calc(100% - 19px) no-repeat,
+    var(--tooth) 50% 100% / 12px 8px repeat-x;
+  margin-top: -9px;
+  padding: 20px 16px 22px;
+}
+
+html[data-holder='tickets'] .env--pass.is-waiting {
+  --slip-under: var(--accent);
+}
+
+html[data-holder='tickets'] .env__name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Rubber stamps, not stickers. */
+html[data-holder='tickets'] :is(.env__pip:not(:has(.icon), .env__pip--pass), .env__soon) {
+  display: block;
+  flex: none;
+  padding: 3px 7px;
+  background: none;
+  color: var(--stamp, #b01c27);
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+}
+
+html[data-holder='tickets'] .env__soon {
+  --stamp: #6b645b;
+}
+
+html[data-holder='tickets'] :is(.tilt-1, .tilt-3) { transform: rotate(-0.4deg); }
+html[data-holder='tickets'] :is(.tilt-2, .tilt-4) { transform: rotate(0.4deg); }
+
+/* Open, it lies straight, or the two sides of the tear would not meet. */
+html[data-holder='tickets'] :is(.env[aria-expanded='true']:not(.env--waiting), .env--pass[open]) {
+  transform: none;
+}
+
+/* ---- Chopping boards ------------------------------------------------------ */
+html[data-holder='boards'] .env {
+  --grain: repeating-linear-gradient(
+    178deg,
+    transparent 0 9px,
+    rgba(110, 66, 24, 0.16) 9px 10px,
+    transparent 10px 17px,
+    rgba(110, 66, 24, 0.09) 17px 18px
+  );
+  --wood: linear-gradient(180deg, #e2b77c, #d0a064);
+  --h-face: var(--grain), var(--wood);
+  --h-faded: var(--grain), linear-gradient(180deg, #e6d8bf, #d9c9aa);
+  --h-edge: #9c6d36;
+  --h-inset: inset 0 2px 0 rgba(255, 240, 205, 0.65), inset 0 -3px 0 var(--h-edge);
+  --h-ink: #2f1c0a;
+  --h-ink-soft: #4a2f13;
+  width: calc(100% - 32px);
+  border-radius: 15px;
+}
+
+html[data-holder='boards'] .env:is(.env--waiting, .env--done) {
+  --wood: linear-gradient(180deg, #e6d8bf, #d9c9aa);
+  --h-edge: #b7a27c;
+}
+
+/* The handle, with the hole it hangs from. Its left side is cut square, so no
+ * shadow of it falls on the board. */
+html[data-holder='boards'] .env::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 32px;
+  height: 36px;
+  border-radius: 0 18px 18px 0;
+  background: radial-gradient(circle at 60% 50%, rgba(52, 26, 12, 0.8) 5.5px, transparent 6.3px), var(--dim), var(--wood);
+  box-shadow: var(--h-inset), var(--env-shadow);
+  clip-path: inset(-20px -20px -20px 0);
+  transform: translateY(-50%);
+  opacity: 1;
+}
+
+html[data-holder='boards'] .env--pass::after {
+  top: 35px;
+}
+
+html[data-holder='boards'] .env--pass,
+html[data-holder='boards'] .env--hostonly {
+  --grain: linear-gradient(transparent, transparent);
+  --wood: linear-gradient(180deg, #d3dce4, #bcc8d3);
+  --h-edge: #8494a3;
+  --h-ink: #1f2c38;
+  --h-ink-soft: #35444f;
+}
+
+html[data-holder='boards'] .env + .letter {
+  margin-right: 32px;
+}
+
+/* ---- Enamel trays --------------------------------------------------------- */
+html[data-holder='trays'] .env {
+  --h-face: #fbfcfb;
+  --h-faded: #e3e5e6;
+  --h-edge: #1f3f70;
+  --h-inset:
+    inset 0 0 0 3px var(--h-edge),
+    inset 0 0 0 9px rgba(31, 63, 112, 0.1),
+    inset 0 12px 14px -6px rgba(31, 63, 112, 0.2);
+  --h-ink: #1c2c46;
+  --h-ink-soft: #4b5463;
+  padding: 12px 18px;
+  border-radius: 20px;
+}
+
+html[data-holder='trays'] .env:is(.env--waiting, .env--done) {
+  --h-edge: #8f9bb0;
+}
+
+html[data-holder='trays'] .env--pass,
+html[data-holder='trays'] .env--hostonly {
+  --h-face: #d5dee6;
+  --h-edge: #5c6f81;
+}
+
+html[data-holder='trays'] .env--pass {
+  padding: 2px 4px;
+}
+
+/* ---- Folded tea towels ----------------------------------------------------
+ * Woven stripes at both ends, a different colour for each place in the pile. */
+html[data-holder='towels'] .env {
+  --stripe: #2f5d8a;
+  --linen: #f8f2e4;
+  --band: transparent 9px, var(--stripe) 9px 15px, transparent 15px 18px, var(--stripe) 18px 20px, transparent 20px;
+  --weave:
+    repeating-linear-gradient(0deg, rgba(120, 95, 55, 0.09) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(120, 95, 55, 0.09) 0 1px, transparent 1px 3px);
+  --h-face: linear-gradient(90deg, var(--band)), linear-gradient(270deg, var(--band)), var(--weave), var(--linen);
+  --h-faded: linear-gradient(90deg, var(--band)), linear-gradient(270deg, var(--band)), var(--weave), #e2dccf;
+  --h-inset: 0 2px 0 #d9cfb9, 0 3px 0 #b9ab8d, 0 5px 0 #e3d9c4;
+  --h-ink: #33291b;
+  --h-ink-soft: #5a4c37;
+  padding: 10px 30px 12px;
+  border-radius: 4px;
+}
+
+html[data-holder='towels'] .env.tilt-2 { --stripe: #a8322f; }
+html[data-holder='towels'] .env.tilt-3 { --stripe: #3f7350; }
+html[data-holder='towels'] .env.tilt-4 { --stripe: #b5791d; }
+
+html[data-holder='towels'] .env:is(.env--waiting, .env--done) {
+  --stripe: #b9b09f;
+}
+
+html[data-holder='towels'] .env + .letter {
+  margin-top: 13px;
+}
+
+/* One band only: what is inside needs the width. */
+html[data-holder='towels'] .env--pass,
+html[data-holder='towels'] .env--pass.tilt-2 {
+  --stripe: #4f6478;
+  --linen: #dfe6ec;
+  --h-face: linear-gradient(90deg, var(--band)), var(--weave), var(--linen);
+  --h-inset: 0 2px 0 #c3ced8, 0 3px 0 #97a6b4, 0 5px 0 #cfd9e1;
+  padding: 0 0 0 16px;
+}
+
+html[data-holder='towels'] .env--hostonly {
+  --linen: #dfe6ec;
+}
+
+/* ---- In the evening: dimmer, and the light runs only along the edge ------- */
+html[data-holder][data-light='evening']:not([data-backdrop='none']) :is(.env, .env + .letter) {
+  --dim: linear-gradient(rgba(70, 40, 20, 0.14), rgba(70, 40, 20, 0.14));
+  --slip-under: rgba(255, 208, 140, 0.6);
+  --slip-inset: -1.5px;
+  --slip-shift: none;
+}
+
+html[data-holder][data-light='evening']:not([data-backdrop='none']) .env:is(.env--waiting, .env--done) {
+  --dim: linear-gradient(rgba(50, 34, 44, 0.3), rgba(50, 34, 44, 0.3));
+  --h-ink-soft: #33281c;
+  --slip-under: transparent;
+}
+
+html[data-holder][data-light='evening']:not([data-backdrop='none']) .env--waiting .env__name {
+  opacity: 0.9;
+}
+
+html[data-holder][data-light='evening']:not([data-backdrop='none']) .env__soon {
+  --stamp: #4d463e;
+}
+
+/* ---- The choice in the profile, each with a small one of itself ----------- */
+.backdrops__swatch[class*='is-holder-'] {
+  flex-basis: 36px;
+  height: 26px;
+  border: 0;
+  border-radius: 3px;
+  box-shadow: 0 1px 3px rgba(60, 20, 10, 0.35);
+}
+
+.backdrops__swatch.is-holder-envelopes {
+  background:
+    radial-gradient(circle at 50% 52%, var(--wax) 3px, transparent 3.6px),
+    linear-gradient(to bottom right, transparent 49%, var(--env-edge) 50% 52%, transparent 53%) 0 0 / 50% 55% no-repeat,
+    linear-gradient(to bottom left, transparent 49%, var(--env-edge) 50% 52%, transparent 53%) 100% 0 / 50% 55% no-repeat,
+    var(--env);
+}
+
+.backdrops__swatch.is-holder-tickets {
+  --tooth: conic-gradient(from -45deg at 50% 100%, transparent, #000 1deg 89deg, transparent 90deg);
+  background:
+    linear-gradient(#26231f, #26231f) 5px 7px / 20px 2px no-repeat,
+    linear-gradient(#8a8378, #8a8378) 5px 12px / 13px 2px no-repeat,
+    #e9e4d9;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask: linear-gradient(#000, #000) 0 0 / 100% 22.5px no-repeat, var(--tooth) 50% 100% / 8px 4px repeat-x;
+  mask: linear-gradient(#000, #000) 0 0 / 100% 22.5px no-repeat, var(--tooth) 50% 100% / 8px 4px repeat-x;
+}
+
+.backdrops__swatch.is-holder-boards {
+  background:
+    radial-gradient(circle at 30px 50%, rgba(52, 26, 12, 0.8) 2px, transparent 2.6px),
+    repeating-linear-gradient(178deg, transparent 0 5px, rgba(110, 66, 24, 0.2) 5px 6px),
+    linear-gradient(180deg, #e2b77c, #d0a064);
+  border-radius: 7px 13px 13px 7px;
+}
+
+.backdrops__swatch.is-holder-trays {
+  background: #fbfcfb;
+  border: 2px solid #1f3f70;
+  border-radius: 9px;
+}
+
+.backdrops__swatch.is-holder-towels {
+  background:
+    linear-gradient(90deg, transparent 4px, #a8322f 4px 8px, transparent 8px 10px, #a8322f 10px 11px, transparent 11px),
+    linear-gradient(270deg, transparent 4px, #a8322f 4px 8px, transparent 8px 10px, #a8322f 10px 11px, transparent 11px),
+    #f8f2e4;
+}
+
+/* What the choice looks like, on a patch of the table, where it is made. */
+.holderpreview {
+  display: grid;
+  gap: 11px;
+  padding: 14px 12px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+html[data-light='evening']:not([data-backdrop='none']) .holderpreview {
+  box-shadow: inset 0 0 0 100vmax rgba(18, 14, 38, 0.68);
+}

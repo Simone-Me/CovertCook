@@ -51,6 +51,9 @@ type Kind =
   // the host and nobody else, because the host is the only person here with
   // work to do rather than news to read.
   | 'HOST_ALERT'
+  // One person, asked by the Executive Chef to take over (0124). Who it is
+  // comes from the offer in the database, never from the caller.
+  | 'HOST_OFFER'
 
 const KINDS: Kind[] = [
   'ASSIGNED',
@@ -62,6 +65,7 @@ const KINDS: Kind[] = [
   'JOIN_APPROVED',
   'TEST',
   'HOST_ALERT',
+  'HOST_OFFER',
 ]
 
 // Which moments are announced from a membership rather than a round. For these
@@ -114,6 +118,10 @@ const COPY: Record<Kind, Record<'en' | 'fr', { title: string; body: string }>> =
     en: { title: 'Something needs you', body: '{round} — an alert is waiting in your dinner.' },
     fr: { title: 'Quelque chose vous attend', body: '{round} — une alerte attend dans votre dîner.' },
   },
+  HOST_OFFER: {
+    en: { title: 'Will you be the Executive Chef?', body: '{round} — open the dinner to accept or decline.' },
+    fr: { title: 'Voulez-vous être Executive Chef ?', body: '{round} — ouvrez le dîner pour accepter ou refuser.' },
+  },
   // Says what it is. A test notification that looks like a real one teaches
   // people to distrust the real ones.
   TEST: {
@@ -156,6 +164,10 @@ const COPY_EXTRA: Record<Kind, Record<'it' | 'es', { title: string; body: string
   HOST_ALERT: {
     it: { title: 'Qualcosa ti aspetta', body: '{round} — un avviso aspetta nella tua cena.' },
     es: { title: 'Algo te espera', body: '{round} — hay una alerta esperando en tu cena.' },
+  },
+  HOST_OFFER: {
+    it: { title: 'Vuoi essere tu l’Executive Chef?', body: '{round} — apri la cena per accettare o rifiutare.' },
+    es: { title: '¿Quieres ser el Executive Chef?', body: '{round} — abre la cena para aceptar o rechazar.' },
   },
   TEST: {
     it: { title: 'CovertCook — prova', body: 'Le notifiche funzionano su questo dispositivo. Non succede nulla in nessuna cena.' },
@@ -301,6 +313,26 @@ Deno.serve(async (req) => {
       // to go and look at, not five lock-screen notifications.
       `round-${body.round_id}-HOST_ALERT`,
     )
+  }
+
+  // ---- The hat, offered: one person, and only if the caller is the host ----
+  if (kind === 'HOST_OFFER') {
+    if (!body.round_id) return fail(400, 'round_id is required for this kind')
+
+    const { data, error } = await asService.rpc('push_audience_for_host_offer', {
+      p_round_id: body.round_id,
+      p_actor: uid,
+    })
+    if (error) return fail(500, error.message)
+
+    const rows = (data ?? []) as {
+      endpoint: string
+      p256dh: string
+      auth: string
+      locale: string
+      round_name: string
+    }[]
+    return await deliver(rows, 'HOST_OFFER', body.round_id, rows[0]?.round_name)
   }
 
   // ---- The door: addressed by membership, authorised inside the database ----

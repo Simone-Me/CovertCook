@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 // A drawer, drawn as an envelope. Two ways of opening, both of which the
@@ -24,6 +25,8 @@ export function Envelope({
   onOpen,
   tilt = 1,
   hostOnly = false,
+  done = false,
+  soon = true,
   children,
 }: {
   icon: ReactNode
@@ -36,8 +39,13 @@ export function Envelope({
   tilt?: 1 | 2 | 3 | 4
   /** Addressed to the Executive Chef alone: drawn in the colour of the pass. */
   hostOnly?: boolean
+  /** Your part here is finished: faded like a waiting one, but it still opens. */
+  done?: boolean
+  /** Waiting for something that will come. False when it never opens for you. */
+  soon?: boolean
   children?: ReactNode
 }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const disabled = !!waitingFor
   const [explained, setExplained] = useState(false)
@@ -46,7 +54,7 @@ export function Envelope({
     <div>
       <button
         type="button"
-        className={`env tilt-${tilt}${hostOnly ? ' env--hostonly' : ''}${disabled ? ' env--waiting' : ''}${
+        className={`env tilt-${tilt}${hostOnly ? ' env--hostonly' : ''}${disabled ? ' env--waiting' : done ? ' env--done' : ''}${
           disabled && explained ? ' is-explained' : ''
         }`}
         aria-disabled={disabled || undefined}
@@ -70,8 +78,13 @@ export function Envelope({
         {/* A dimmed envelope never carries a badge — it can't be acted on,
             so flagging it for attention would be a lie. */}
         {badge !== undefined && !disabled && <span className="env__pip">{badge}</span>}
+        {disabled && soon && (
+          <span className="env__soon" aria-hidden="true">
+            {t('rounds.soon')}
+          </span>
+        )}
       </button>
-      {children && <div className="letter" style={{ marginTop: 8 }}>{children}</div>}
+      {children && <div className="letter">{children}</div>}
     </div>
   )
 }

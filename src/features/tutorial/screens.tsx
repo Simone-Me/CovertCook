@@ -5,7 +5,6 @@ import { Icon } from '../../components/Icon'
 import { Envelope } from '../rounds/Envelope'
 import { HostPass } from '../rounds/HostAction'
 import { RoundProgress } from '../rounds/RoundProgress'
-import { TableProps } from '../rounds/TableProps'
 import { ChainCircle } from '../rounds/ChainCircle'
 import { PRESETS } from '../../lib/roundSetup'
 import { ChefSheet } from '../rounds/ChefSheet'
@@ -111,7 +110,6 @@ export function TableScreen({ phase, reached }: ScreenProps) {
 
   return (
     <div className="cloth table-scene theme-checks tour__table">
-      <TableProps status={phase} />
       <div className="stack" style={{ position: 'relative', zIndex: 2, gap: 11 }}>
         <div className="paper">
           <h1 style={{ margin: 0 }}>

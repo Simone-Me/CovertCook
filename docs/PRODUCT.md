@@ -25,12 +25,22 @@ unless safety (allergies) says otherwise.
 
 The host can step back one phase; that changes which actions are open and deletes nothing.
 
+The host can offer the role to someone at the dinner, chosen by real name
+(Settings → Danger zone). Nothing changes until that person accepts; the old
+host stays at the table, and recipes and dishes do not move.
+
+## Budget
+None, a ceiling only (each pays their own), shared with a ceiling, or shared
+without limits. Shared ones count who spent what and who owes whom.
+
 ## Shared menu
 Nothing is secret. Everyone proposes recipes (one ingredient per line) and votes;
 others may add ingredients, listed apart. When the host puts a recipe on the
 menu, proposals and votes close and people only say what they bring: ingredients
 with a note ("200 g"), plus extras such as drinks. At least 2 players, no
-roulette, no vote on dishes.
+roulette, no ranked ballot. On the day the host may open a small
+vote (best cook, best recipe or ingredient, or both), off by default: one choice
+per question, nobody for themselves, counts shown only once closed.
 
 ## Date decided by the table
 Each tap on a day cycles all day → morning → afternoon → evening → free (or paint
@@ -40,6 +50,8 @@ host confirms; **the roulette (or shared dinner) waits for it**. Anyone who had
 not marked that moment is asked to leave or confirm they will come.
 
 ## Fridge and messages
+- Open from the moment you have a seat. Until the cooks are chosen, lines are
+  unsigned and private threads wait.
 - Fridge: ready-made phrases and one level of replies; the host may enable free
   text (280 characters). Max 10 messages per 30 minutes. Messages last 48 hours,
   host notices stay.

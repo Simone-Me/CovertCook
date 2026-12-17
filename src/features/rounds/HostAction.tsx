@@ -52,11 +52,14 @@ export function HostAction({
 // most of them.
 export function HostPass({
   status,
+  hint,
   waiting,
   help,
   children,
 }: {
   status: RoundStatus
+  /** In place of the phase's own sentence, for a dinner of another kind. */
+  hint?: string
   waiting: boolean
   /** What the pass is, behind a question mark in the corner of the letter. */
   help?: ReactNode
@@ -73,7 +76,7 @@ export function HostPass({
         </span>
         <span className="env__txt">
           <span className="env__name">{t('rounds.pass.title')}</span>
-          <span className="env__meta">{t(`rounds.pass.phase.${status}`)}</span>
+          <span className="env__meta">{hint ?? t(`rounds.pass.phase.${status}`)}</span>
         </span>
         {/* Only when the evening is actually stuck on them. A mark that is
             always there is a mark nobody looks at. */}

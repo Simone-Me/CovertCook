@@ -16,6 +16,7 @@ export function Fold({
   hint,
   aside,
   defaultOpen = false,
+  locked,
   children,
 }: {
   title: string
@@ -27,8 +28,24 @@ export function Fold({
    *  the same chip the rest of the app uses for Crème, and a chip is markup. */
   aside?: ReactNode
   defaultOpen?: boolean
-  children: ReactNode
+  /** Why this cannot be opened yet. The row stays, dimmed, with the reason
+   *  under it at full strength, and there is nothing to press. */
+  locked?: string
+  children?: ReactNode
 }) {
+  if (locked) {
+    return (
+      <div className="fold fold--locked" aria-disabled="true">
+        <div className="fold__summary">
+          <span className="fold__tri" aria-hidden="true">
+            ▸
+          </span>
+          <span className="fold__title">{title}</span>
+        </div>
+        <p className="fold__why">{locked}</p>
+      </div>
+    )
+  }
   return (
     <details className="fold" open={defaultOpen}>
       <summary className="fold__summary">

@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Fold } from '../../components/Fold'
+import { Icon } from '../../components/Icon'
 import {
   BACKDROPS,
   countdownHidden,
   getBackdrop,
+  getHolder,
+  HOLDERS,
   setBackdrop,
+  setHolder,
   getTextStep,
   setCountdownHidden,
   setTextStep,
@@ -13,16 +17,18 @@ import {
   TEXT_STEPS,
   type TextSizeName,
 } from '../../lib/prefs'
+import { Envelope } from '../rounds/Envelope'
 
 const WORDS: TextSizeName[] = ['small', 'medium', 'large']
 
-/** How this device shows things: the text size and the dinner countdown. */
+/** How this device shows things: text size, background, drawers, countdown. */
 export function DisplayPrefs() {
   const { t } = useTranslation()
   const [step, setStep] = useState(getTextStep)
   const [hidden, setHidden] = useState(countdownHidden)
   const current = sizeName(step)
   const [backdrop, setChosen] = useState(getBackdrop)
+  const [holder, setChosenHolder] = useState(getHolder)
 
   return (
     <Fold title={t('display.title')} aside={t(`display.size.${current}`)}>
@@ -83,6 +89,38 @@ export function DisplayPrefs() {
           ))}
         </div>
         <p className="muted" style={{ margin: 0 }}>{t('display.backdrop.hint')}</p>
+
+        <span id="holder-label">{t('display.holder.title')}</span>
+        <div className="backdrops" role="radiogroup" aria-labelledby="holder-label">
+          {HOLDERS.map((h) => (
+            <button
+              key={h}
+              type="button"
+              role="radio"
+              aria-checked={holder === h}
+              className={`backdrops__pick${holder === h ? ' is-on' : ''}`}
+              onClick={() => {
+                setChosenHolder(h)
+                setHolder(h)
+              }}
+            >
+              <span className={`backdrops__swatch is-holder-${h}`} aria-hidden="true" />
+              {t(`display.holder.${h}`)}
+            </button>
+          ))}
+        </div>
+        {/* Two of them as they will look: there is no dinner on this page, so
+            without these the choice seemed to do nothing. */}
+        <div className="holderpreview cloth" aria-hidden="true" inert>
+          <Envelope icon={<Icon name="chefs" />} name={t('rounds.drawers.chefs')} badge={2} tilt={1} />
+          <Envelope
+            icon={<Icon name="messages" />}
+            name={t('rounds.drawers.messages')}
+            meta={t('rounds.drawers.messagesMeta')}
+            tilt={2}
+          />
+        </div>
+        <p className="muted" style={{ margin: 0 }}>{t('display.holder.hint')}</p>
 
         <label className="row">
           <input

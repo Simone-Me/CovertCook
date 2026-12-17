@@ -471,6 +471,49 @@ export async function listRoundPeople(roundId: string): Promise<RoundPerson[]> {
   return unwrap<RoundPerson[]>(res)
 }
 
+// ---------------------------------------------------------------------------
+// Handing the Executive Chef's role to somebody else at the table (0124).
+// Chosen by real name (listTableChefs), and nothing moves until they accept.
+// ---------------------------------------------------------------------------
+
+/** What the host is waiting for; null when nothing has been offered. */
+export interface HostOffer {
+  to_name: string
+  declined: boolean
+}
+
+/** A dinner somebody is asking me to take over. */
+export interface HostOfferForMe {
+  round_id: string
+  round_name: string
+  accent_emoji: string
+  from_name: string
+}
+
+export async function offerHost(roundId: string, profileId: string) {
+  const res = await guardedRpc('offer_host', { p_round_id: roundId, p_profile_id: profileId })
+  unwrap(res)
+  // Not waited for: the offer is recorded and shows on their pages either way.
+  void supabase.functions.invoke('send-push', { body: { round_id: roundId, kind: 'HOST_OFFER' } }).catch(() => {})
+}
+
+export async function withdrawHostOffer(roundId: string) {
+  return unwrap(await guardedRpc('withdraw_host_offer', { p_round_id: roundId }))
+}
+
+export async function getHostOffer(roundId: string) {
+  const rows = unwrap<HostOffer[]>(await guardedRpc('get_host_offer', { p_round_id: roundId }))
+  return rows[0] ?? null
+}
+
+export async function getMyHostOffers() {
+  return unwrap<HostOfferForMe[]>(await guardedRpc('my_host_offers', {}))
+}
+
+export async function answerHostOffer(roundId: string, accept: boolean) {
+  return unwrap(await guardedRpc('answer_host_offer', { p_round_id: roundId, p_accept: accept }))
+}
+
 // Web push subscriptions. Writes go through RPCs rather than a table policy
 // because the endpoint is a claim about a browser, and an insert policy would
 // let a client claim somebody else's (0047).
@@ -1584,7 +1627,8 @@ export async function setCostSettings(input: {
  * Separate from setCostSettings because they are separate decisions: whether
  * the table splits at all is a deal struck before anybody shops, and the
  * ceiling is a thing that moves when the fish turns out to be expensive. Null
- * is a real answer — "we're splitting, with no ceiling".
+ * is a real answer on a shared dinner — "we're splitting, with no ceiling" —
+ * and refused where the ceiling is all there is (0125).
  */
 export async function setBudgetPerHead(roundId: string, budgetPerHead: number | null) {
   const res = await guardedRpc('set_budget_per_head', {
@@ -2707,4 +2751,49 @@ export async function addMenuExtra(roundId: string, what: string) {
 
 export async function deleteMenuExtra(extraId: string) {
   return unwrap(await guardedRpc('delete_menu_extra', { p_extra_id: extraId }))
+}
+
+// ---------------------------------------------------------------------------
+// The optional vote of a shared menu (0126).
+// ---------------------------------------------------------------------------
+export type MenuPollQuestion = 'COOK' | 'DISH'
+
+export interface MenuPollOption {
+  question: MenuPollQuestion
+  kind: 'COOK' | 'RECIPE' | 'INGREDIENT'
+  id: string
+  label: string
+  who: string | null
+  /** Mine: shown, never choosable. */
+  own: boolean
+  /** Null until the vote is closed. */
+  votes: number | null
+}
+
+export interface MenuPoll {
+  cook: boolean
+  dish: boolean
+  closed: boolean
+  voted: number
+  eligible: number
+  mine: Partial<Record<MenuPollQuestion, string>>
+  options: MenuPollOption[]
+}
+
+export async function getMenuPoll(roundId: string) {
+  return unwrap<MenuPoll>(await guardedRpc('get_menu_poll', { p_round_id: roundId }))
+}
+
+export async function setMenuPoll(roundId: string, cook: boolean, dish: boolean) {
+  return unwrap(await guardedRpc('set_menu_poll', { p_round_id: roundId, p_best_cook: cook, p_best_dish: dish }))
+}
+
+export async function closeMenuPoll(roundId: string) {
+  return unwrap(await guardedRpc('close_menu_poll', { p_round_id: roundId }))
+}
+
+export async function castMenuPollVote(roundId: string, question: MenuPollQuestion, target: string) {
+  return unwrap(
+    await guardedRpc('cast_menu_poll_vote', { p_round_id: roundId, p_question: question, p_target: target }),
+  )
 }

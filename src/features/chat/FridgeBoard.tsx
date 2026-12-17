@@ -5,7 +5,9 @@ import { useAuth } from '../../lib/auth'
 import { faceFor } from '../../lib/themes'
 import { Popup } from '../../components/Popup'
 import { findProfanity } from '../../lib/profanity'
+import { useFullScreen } from '../../lib/useFullScreen'
 import { useRound, useRoundMembers } from '../rounds/hooks'
+import { FullScreenBar } from './FullScreenBar'
 import { ExecutiveChefNotice } from './ExecutiveChefNotice'
 import {
   getBoard,
@@ -172,25 +174,10 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
   // Free text, where the host allows it (0112).
   const [draft, setDraft] = useState('')
   // Full screen: the same fridge, with the whole window to read it in.
-  const [full, setFull] = useState(false)
+  const [full, setFull] = useFullScreen()
   const isHost = !!round && round.host_id === profile?.id
   const freeText = !!round?.free_messages
   const rude = draft.trim() ? findProfanity(draft, { locale: i18n.language }) : null
-
-  useEffect(() => {
-    if (!full) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setFull(false)
-    }
-    document.addEventListener('keydown', onKey)
-    // The page underneath must not scroll while the fridge covers it.
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
-    }
-  }, [full])
 
   const { data: board } = useQuery({
     queryKey: ['rounds', roundId, 'board'],
@@ -266,7 +253,12 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
   // lovely day!" is not what anybody needs to say at 19:40 with a dish in the
   // oven, and "I'm running 30 minutes late" means nothing the week before.
   // Two sets, one at a time.
-  const board_ = templates?.filter((tpl) => tpl.category === 'BOARD') ?? []
+  //
+  // While sign-ups are open the roster is covered, so there is no name to put
+  // in a phrase that needs one: those wait for the lock (0123).
+  const covered = !!round && round.anonymity !== 'OPEN' && (round.status === 'DRAFT' || round.status === 'OPEN')
+  const board_ =
+    templates?.filter((tpl) => tpl.category === 'BOARD' && !(covered && tpl.slot_source === 'MEMBER')) ?? []
   // Openers swap with the day, as before: "what a lovely day" is not what
   // anybody needs at 19:40 with a dish in the oven. Replies do not — an answer
   // is an answer whenever it is given.
@@ -407,11 +399,13 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
         }`}
       >
         <span className="chat-bubble__food" aria-hidden="true">
-          {faceFor(m.author_name ?? '', round?.name_theme)}
+          {/* An unsigned line gets one face for everybody (0123): two lines
+              by the same chef must not look like it. */}
+          {m.author_name ? faceFor(m.author_name, round?.name_theme) : '🤫'}
         </span>
         <span className="chat-bubble__body">
           {/* Your own name would be telling you something you know. */}
-          {!m.is_mine && <span className="chat-bubble__who">{m.author_name}</span>}
+          {!m.is_mine && <span className="chat-bubble__who">{m.author_name ?? t('board.unsigned')}</span>}
           <span>{m.body}</span>
 
           {/* THE MARKS SIT ON SOMETHING NOW. Three grey glyphs at half
@@ -443,8 +437,7 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
               {m.reported ? (
                 <span className="muted">{t('chat.reported')}</span>
               ) : (
-                !m.is_mine &&
-                m.author_member_id && (
+                !m.is_mine && (
                   <>
                     <button
                       type="button"
@@ -455,15 +448,18 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
                     >
                       ⚑
                     </button>
-                    <button
-                      type="button"
-                      className="chat-act"
-                      title={t('moderation.block')}
-                      aria-label={t('moderation.block')}
-                      onClick={() => onBlock(m.author_member_id as string)}
-                    >
-                      🚫
-                    </button>
+                    {/* Blocking is by seat, and an unsigned line has none. */}
+                    {m.author_member_id && (
+                      <button
+                        type="button"
+                        className="chat-act"
+                        title={t('moderation.block')}
+                        aria-label={t('moderation.block')}
+                        onClick={() => onBlock(m.author_member_id as string)}
+                      >
+                        🚫
+                      </button>
+                    )}
                   </>
                 )
               )}
@@ -485,18 +481,7 @@ export function FridgeBoard({ roundId, isDinnerDay }: { roundId: string; isDinne
 
   return (
     <div className={`stack fridge-room${full ? ' is-full' : ''}`} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? t('board.fridge') : undefined}>
-      <div className="fridge-room__bar">
-        {full && <strong className="fridge-room__title">{t('board.fridge')}</strong>}
-        <button
-          type="button"
-          className="secondary fridge-room__toggle"
-          onClick={() => setFull((v) => !v)}
-          title={full ? t('board.closeFull') : t('board.openFull')}
-          aria-label={full ? t('board.closeFull') : t('board.openFull')}
-        >
-          {full ? '×' : <>⤢ <span>{t('board.openFull')}</span></>}
-        </button>
-      </div>
+      <FullScreenBar full={full} onToggle={() => setFull((v) => !v)} title={t('board.fridge')} />
       {error && <div className="error">{error}</div>}
       <Popup open={limited} title={t('chat.limitTitle')} onClose={() => setLimited(false)}>
         <p>{t('chat.limitBody')}</p>

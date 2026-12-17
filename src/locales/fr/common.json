@@ -106,6 +106,7 @@
     "whoSeesIt": "Ce que vous déclarez est visible par tous les convives, et rappelé à la personne qui écrit votre recette pendant qu’elle l’écrit. Si quelque chose est faux ou que vous préférez le retirer, l’adresse de contact est en pied de page."
   },
   "rounds": {
+    "soon": "Bientôt",
     "createIt": "Créer",
     "presets": {
       "CLASSIC": "Dîner CovertCook",
@@ -353,6 +354,7 @@
       "receivedMeta": "Celui que je cuisine",
       "messages": "Messages",
       "messagesMeta": "Tableau et conversations",
+      "messagesMetaShared": "Le Frigo",
       "vote": "Votez le menu",
       "results": "Résultats",
       "allergies": "Allergies",
@@ -365,7 +367,8 @@
     "waiting": {
       "assignment": "En attente des autres chefs",
       "briefs": "S'ouvre quand les recettes sont rentrées",
-      "vote": "L'Executive Chef n'a pas encore ouvert le vote"
+      "vote": "L'Executive Chef n'a pas encore ouvert le vote",
+      "approval": "S’ouvre quand l’Executive Chef vous accepte"
     },
     "info": {
       "title": "Dîner",
@@ -460,7 +463,8 @@
         "ASSIGNED": "C'est le jour J",
         "DINNER": "Ouvrir le vote",
         "VOTING": "Fermer le vote et voir les résultats"
-      }
+      },
+      "endDinner": "Terminer la soirée"
     },
     "lateJoinerShort": "Ajouter quelqu'un maintenant change les partenaires de deux chefs.",
     "briefProgress": "{{done}} recettes écrites sur {{total}}",
@@ -577,12 +581,6 @@
       },
       "costs": {
         "ask": "Et les courses ?",
-        "OWN": "Chacun paie les siennes",
-        "OWNHint": "Rien à compter, rien à régler.",
-        "SHARED": "On partage tout",
-        "SHAREDHint": "La table divise la note à la fin, sans plafond.",
-        "BUDGET": "On partage, avec un plafond",
-        "BUDGETHint": "Un montant par personne décidé maintenant, pour qu’il guide ce que chacun écrit.",
         "perHead": "Par personne (€)"
       },
       "kind": {
@@ -632,7 +630,27 @@
     "removeFinal": "Retirer un chef est définitif. Cela ne peut pas être annulé d’ici.",
     "removeHint": "Pour retirer un participant, touchez la banane à côté de son nom.",
     "removeHintAlone": "Ajoutez un cuisinier pour remplir le dîner.",
-    "whoIsIn": "Qui est à table (ordre aléatoire) :"
+    "whoIsIn": "Qui est à table (ordre aléatoire) :",
+    "handOver": {
+      "open": "Céder le rôle d’Executive Chef",
+      "who": "À qui voulez-vous le céder ?",
+      "alone": "Il n’y a encore personne d’autre à cette table.",
+      "confirmTitle": "Demander à {{name}} de devenir Executive Chef ?",
+      "confirm": "Envoyer la demande",
+      "why": "{{name}} reçoit une notification et décide. Rien ne change avant son oui. Ensuite, vous restez à table comme tout le monde et seul {{name}} peut vous rendre le rôle.",
+      "waiting": "En attente de la réponse de {{name}}. Pour l’instant, l’Executive Chef, c’est toujours vous.",
+      "withdraw": "Retirer la demande",
+      "declined": "{{name}} préfère ne pas le faire. L’Executive Chef, c’est toujours vous.",
+      "asked": "{{name}} vous demande de devenir Executive Chef",
+      "askedWhy": "Vous mèneriez le dîner : inscriptions, roulette, vote et résultats. Tout le monde verra votre vrai nom comme Executive Chef. Votre plat et votre recette ne changent pas.",
+      "accept": "J’accepte",
+      "decline": "Non merci",
+      "errors": {
+        "NO_SUCH_OFFER": "Cette demande a été retirée.",
+        "NOT_AT_THIS_TABLE": "Cette personne n’est plus à table.",
+        "ROUND_IS_OVER": "Ce dîner est terminé."
+      }
+    }
   },
   "briefs": {
     "editorTitle": "Le plat que vous demandez",
@@ -1079,7 +1097,9 @@
       "placeholder": "Votre message à toute la table…",
       "sent": "Envoyé à toute la table."
     },
-    "newMessages": "Nouveaux messages"
+    "newMessages": "Nouveaux messages",
+    "yourChefWaiting": "Attendez que les cuisiniers soient choisis : ici vous parlerez à qui cuisine votre plat et à qui a écrit le vôtre.",
+    "unsigned": "Quelqu’un à table"
   },
   "pro": {
     "badge": "Crème",
@@ -1373,6 +1393,15 @@
       "cloth": "Grande nappe",
       "none": "Aucun",
       "hint": "Sur un téléphone, la pelouse et la table se voient sur le côté, sous la nappe posée de travers."
+    },
+    "holder": {
+      "title": "Cases du dîner",
+      "envelopes": "Enveloppes",
+      "tickets": "Bons de commande",
+      "boards": "Planches",
+      "trays": "Plateaux",
+      "towels": "Torchons",
+      "hint": "Pour toutes les cases de tous vos dîners, sur cet appareil seulement."
     }
   },
   "push": {
@@ -1386,11 +1415,12 @@
       "Votre cuisinier est tiré — vous pouvez écrire sa recette",
       "La recette que vous devez cuisiner est arrivée",
       "Le vote en ligne s’ouvre",
-      "Les résultats sont publiés"
+      "Les résultats sont publiés",
+      "L’Executive Chef vous demande de prendre sa place"
     ],
     "state": {
       "checking": "Vérification de ce que cet appareil sait faire…",
-      "on": "Activées. Vous serez prévenu des six moments ci-dessous, et de rien d’autre.",
+      "on": "Activées. Vous serez prévenu des sept moments ci-dessous, et de rien d’autre.",
       "off": "Désactivées. Les activer demande une fois l’autorisation à votre navigateur.",
       "denied": "Bloquées. Votre navigateur refuse à votre place et l’application ne peut plus le demander — il faut les réautoriser dans les réglages du site pour CovertCook.",
       "needs-install": "Ajoutez CovertCook à votre écran d’accueil et ouvrez-le depuis là. Sur iPhone et iPad, les notifications n’existent que dans l’application installée — c’est la règle d’Apple, pas la nôtre.",
@@ -1634,11 +1664,11 @@
     "seeAll_other": "Voir tout l’album ({{count}} soirées)"
   },
   "costs": {
-    "label": "Frais partagés",
+    "label": "Qui paie, et jusqu’à combien",
     "on": "Activé",
     "share": "Partager ce que coûte le dîner",
-    "budgetPerHead": "Budget par personne (facultatif)",
-    "budgetHint": "Convenu maintenant plutôt qu’à la fin, pour qu’il oriente ce que chacun écrit. Laissez vide pour partager les frais sans plafond.",
+    "budgetPerHead": "Plafond par personne",
+    "budgetHint": "Laissez vide pour partager les frais sans limite.",
     "perHead": "{{amount}} chacun",
     "agreed": "Convenu pour ce dîner : {{amount}} chacun.",
     "yourList": "Ce qu’on vous a demandé d’acheter",
@@ -1658,26 +1688,31 @@
     "owes": "doit {{amount}}",
     "settlementNote": "Chacun paie la même part du dîner entier. L’app ne déplace aucun argent — elle dit seulement qui doit donner quoi à qui.",
     "errors": {
-      "COSTS_NOT_SHARED": "Ce dîner ne partage pas ses frais.",
+      "COSTS_NOT_SHARED": "Ce dîner n’a pas de budget à changer.",
       "SETTLEMENT_TOO_EARLY": "L’addition vient après le repas.",
       "BUDGET_TOO_LATE": "La roulette a tourné et les recettes s’écrivent sur ce budget — il ne bouge plus.",
       "AMOUNT_INVALID": "Écrivez un montant comme 12,50.",
       "MODE_SETTLED": "Le partage des frais a été décidé à la création de ce dîner.",
       "ROUND_IS_OVER": "Ce dîner est terminé. Ses chiffres sont une archive désormais."
     },
-    "shareFixed": "Décidé maintenant et seulement maintenant : activer le partage en cours de dîner changerait le marché pour ceux qui ont déjà fait les courses. Le budget, lui, bouge toute la soirée.",
+    "shareFixed": "Partager les courses ou non se décide maintenant et seulement maintenant : le changer ensuite serait injuste pour ceux qui ont déjà acheté. Le montant du plafond, lui, peut changer.",
     "noCeiling": "Sans plafond",
     "setBudget": "Changer le budget",
     "budgetSaved": "Le nouveau budget est enregistré.",
     "budgetHostOnly": "Seul le Executive Chef change le budget.",
     "mode": {
-      "NONE": "Non partagés",
-      "NONEHint": "Chacun paie ce qu’il apporte. Rien à compter, rien à régler.",
-      "BUDGET": "Partagés, avec un budget par personne",
-      "BUDGETHint": "Vous convenez d’un montant maintenant, avant que quiconque fasse les courses, pour qu’il oriente ce que chacun écrit plutôt que de juger les tickets après coup.",
-      "NO_BUDGET": "Partagés, sans plafond",
-      "NO_BUDGETHint": "La table partage ce que ça aura coûté. Chacun note sa dépense et l’application dit qui doit quoi à qui."
-    }
+      "NONE": "Pas de budget",
+      "NONEHint": "Chacun achète et paie ce qu’il apporte. Rien à compter.",
+      "CAP": "Un plafond seulement",
+      "CAPHint": "Chacun paie ses propres courses, sans dépasser un montant par personne. Rien à partager.",
+      "BUDGET": "Budget partagé, avec un plafond",
+      "BUDGETHint": "Les courses sont partagées à parts égales, sans dépasser un montant par personne.",
+      "NO_BUDGET": "Budget partagé, sans limite",
+      "NO_BUDGETHint": "On partage à parts égales ce que ça aura coûté. Chacun note sa dépense et l’app dit qui doit quoi à qui."
+    },
+    "amountPerHead": "Plafond par personne (€)",
+    "amountHint": "Tout le monde le voit avant d’écrire sa recette. L’Executive Chef peut le changer toute la soirée.",
+    "amountMissing": "Écrivez le plafond par personne, par exemple 12,50 : le budget choisi en a besoin."
   },
   "themes": {
     "free": "Gratuit",
@@ -2373,7 +2408,8 @@
     },
     "brush": "Couleur à peindre",
     "cycleHint": "Chaque toucher avance : toute la journée → matin → après-midi → soir → rien.",
-    "brushHint": "Chaque toucher marque « {{part}} ». Touchez à nouveau la couleur pour revenir au cycle."
+    "brushHint": "Chaque toucher marque « {{part}} ». Touchez à nouveau la couleur pour revenir au cycle.",
+    "allPast": "Les jours marqués sont déjà passés : marquez-en d'autres, à partir d'aujourd'hui."
   },
   "sharedMenu": {
     "drawer": "Menu partagé",
@@ -2426,6 +2462,39 @@
     "otherProposals": "Autres propositions (vous seul les voyez)",
     "howItGoes": "Proposez et votez. Quand l'Executive Chef fixe le menu, les propositions se ferment et chacun dit ce qu'il apporte.",
     "ingredientN": "Ingrédient {{n}}",
-    "anotherIngredient": "Un autre ingrédient"
+    "anotherIngredient": "Un autre ingrédient",
+    "closeDoor": "Fermer les inscriptions",
+    "pass": {
+      "LOCKED": "Décidez du menu, puis à table",
+      "DINNER": "Le dîner est en cours",
+      "RESULTS": "Le dîner est terminé"
+    }
+  },
+  "menuPoll": {
+    "title": "Le vote de la table",
+    "results": "Qui a gagné",
+    "hostHint": "Facultatif : il reste éteint tant que vous ne l'activez pas. Choisissez une question ou les deux.",
+    "question": {
+      "COOK": "Meilleur cuisinier",
+      "DISH": "Meilleure recette ou meilleur ingrédient"
+    },
+    "how": "Un choix par question, modifiable tant que le vote est ouvert. Personne ne voit pour qui vous avez voté.",
+    "voted": "{{count}} sur {{total}} ont voté",
+    "votes_one": "{{count}} voix",
+    "votes_other": "{{count}} voix",
+    "noVotes": "Aucun vote.",
+    "close": "Fermer le vote et montrer qui a gagné",
+    "reopen": "Rouvrir le vote",
+    "closedNote": "Le vote est fermé.",
+    "broughtBy": "apporté par {{name}}",
+    "you": "c'est vous",
+    "yours": "à vous",
+    "errors": {
+      "POLL_OFF": "Ce vote n'est pas activé.",
+      "POLL_CLOSED": "Le vote est fermé.",
+      "NOT_YOUR_OWN": "Vous ne pouvez pas voter pour vous.",
+      "NOT_AN_OPTION": "Ce n'est plus au menu.",
+      "POLL_ONLY_AT_DINNER": "Le vote s'ouvre le jour du dîner."
+    }
   }
 }
