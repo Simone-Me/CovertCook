@@ -106,6 +106,7 @@
     "whoSeesIt": "What you declare is shown to everybody at the dinner, and again to the person writing your recipe, as a reminder while they write it. If something is wrong or you would rather it were not there, the contact address is in the footer."
   },
   "rounds": {
+    "soon": "Soon",
     "createIt": "Create",
     "presets": {
       "CLASSIC": "CovertCook dinner",
@@ -353,6 +354,7 @@
       "receivedMeta": "The one I am cooking",
       "messages": "Messages",
       "messagesMeta": "Board and conversations",
+      "messagesMetaShared": "The Fridge",
       "vote": "Vote the menu",
       "results": "Results",
       "allergies": "Allergies",
@@ -365,7 +367,8 @@
     "waiting": {
       "assignment": "Waiting for other chefs",
       "briefs": "Opens once the recipes are in",
-      "vote": "The Executive Chef hasn't opened the vote yet"
+      "vote": "The Executive Chef hasn't opened the vote yet",
+      "approval": "Opens once the Executive Chef accepts you"
     },
     "info": {
       "title": "Dinner",
@@ -460,7 +463,8 @@
         "ASSIGNED": "It's dinner day",
         "DINNER": "Open the vote",
         "VOTING": "Close the vote and see the results"
-      }
+      },
+      "endDinner": "End the evening"
     },
     "lateJoinerShort": "Adding someone now changes two chefs' partners.",
     "briefProgress": "{{done}} of {{total}} recipes written",
@@ -577,12 +581,6 @@
       },
       "costs": {
         "ask": "And the shopping?",
-        "OWN": "Everyone pays their own",
-        "OWNHint": "Nothing to tally, nothing to settle.",
-        "SHARED": "We share it all",
-        "SHAREDHint": "The table splits the bill at the end, no ceiling.",
-        "BUDGET": "We share, with a ceiling",
-        "BUDGETHint": "An amount per person agreed now, so it shapes what everyone writes.",
         "perHead": "Per person (€)"
       },
       "kind": {
@@ -632,7 +630,27 @@
     "removeFinal": "Removing a chef is final. It cannot be undone from here.",
     "removeHint": "To remove a participant, tap the banana next to their name.",
     "removeHintAlone": "Add a cook to fill the dinner.",
-    "whoIsIn": "Who is at the table (random order):"
+    "whoIsIn": "Who is at the table (random order):",
+    "handOver": {
+      "open": "Hand over the Executive Chef role",
+      "who": "Who do you want to hand it to?",
+      "alone": "There is nobody else at this table yet.",
+      "confirmTitle": "Ask {{name}} to become Executive Chef?",
+      "confirm": "Send the request",
+      "why": "{{name}} gets a notification and decides. Nothing changes until they say yes. After that you stay at the table like everyone else, and only {{name}} can give the role back.",
+      "waiting": "Waiting for {{name}} to answer. For now you are still the Executive Chef.",
+      "withdraw": "Take the request back",
+      "declined": "{{name}} would rather not. You are still the Executive Chef.",
+      "asked": "{{name}} asks you to become Executive Chef",
+      "askedWhy": "You would run the dinner: sign-ups, roulette, vote and results. Everyone will see your real name as Executive Chef. Your dish and your recipe do not change.",
+      "accept": "I accept",
+      "decline": "No, thanks",
+      "errors": {
+        "NO_SUCH_OFFER": "This request was taken back.",
+        "NOT_AT_THIS_TABLE": "This person is no longer at the table.",
+        "ROUND_IS_OVER": "This dinner is over."
+      }
+    }
   },
   "briefs": {
     "editorTitle": "The dish you are asking for",
@@ -1079,7 +1097,9 @@
       "placeholder": "Your message to the whole table…",
       "sent": "Sent to the whole table."
     },
-    "newMessages": "New messages"
+    "newMessages": "New messages",
+    "yourChefWaiting": "Wait until the cooks have been chosen: here you will talk to whoever cooks your dish and whoever wrote yours.",
+    "unsigned": "Someone at the table"
   },
   "pro": {
     "badge": "Crème",
@@ -1373,6 +1393,15 @@
       "cloth": "Big tablecloth",
       "none": "None",
       "hint": "On a phone, lawn and table show at the side, with the cloth laid across."
+    },
+    "holder": {
+      "title": "Dinner boxes",
+      "envelopes": "Envelopes",
+      "tickets": "Order slips",
+      "boards": "Chopping boards",
+      "trays": "Trays",
+      "towels": "Tea towels",
+      "hint": "Applies to every box of all your dinners, on this device only."
     }
   },
   "push": {
@@ -1386,11 +1415,12 @@
       "Your cook has been chosen — you can write their recipe",
       "The recipe you have to cook has arrived",
       "Online voting opens",
-      "The results are published"
+      "The results are published",
+      "The Executive Chef asks you to take their place"
     ],
     "state": {
       "checking": "Checking what this device can do…",
-      "on": "On. You will hear about the six moments below, and nothing else.",
+      "on": "On. You will hear about the seven moments below, and nothing else.",
       "off": "Off. Turning them on asks your browser for permission once.",
       "denied": "Blocked. Your browser is refusing on your behalf and the app cannot ask again — it has to be re-allowed in the site settings for CovertCook.",
       "needs-install": "Add CovertCook to your home screen and open it from there. On iPhone and iPad, notifications only exist in the installed app — this is Apple’s rule, not ours.",
@@ -1634,11 +1664,11 @@
     "seeAll_other": "See the whole album ({{count}} evenings)"
   },
   "costs": {
-    "label": "Shared costs",
+    "label": "Who pays, and up to how much",
     "on": "On",
     "share": "Split what the dinner costs",
-    "budgetPerHead": "Budget each (optional)",
-    "budgetHint": "Agreed now rather than at the end, so it shapes what people write. Leave it empty to split the costs with no ceiling.",
+    "budgetPerHead": "Ceiling each",
+    "budgetHint": "Leave it empty to split the costs with no limit.",
     "perHead": "{{amount}} each",
     "agreed": "Agreed for this dinner: {{amount}} each.",
     "yourList": "What you were asked to buy",
@@ -1658,26 +1688,31 @@
     "owes": "owes {{amount}}",
     "settlementNote": "Everybody pays the same share of the whole dinner. The app does not move any money — it only says who should hand what to whom.",
     "errors": {
-      "COSTS_NOT_SHARED": "This dinner does not split its costs.",
+      "COSTS_NOT_SHARED": "This dinner has no budget to change.",
       "SETTLEMENT_TOO_EARLY": "The bill comes after the food.",
       "BUDGET_TOO_LATE": "The roulette has run and people are writing against this budget — it cannot move now.",
       "AMOUNT_INVALID": "Write an amount like 12.50.",
       "MODE_SETTLED": "Whether this dinner splits its costs was settled when it was created.",
       "ROUND_IS_OVER": "This dinner is over. Its numbers are a record now."
     },
-    "shareFixed": "Decided now and only now: turning this on halfway through a dinner would change the deal for people who have already shopped. The budget itself can move all evening.",
+    "shareFixed": "Whether the shopping is split is decided now and only now: changing it later would be unfair to people who have already bought things. The ceiling itself can change.",
     "noCeiling": "No ceiling",
     "setBudget": "Change the budget",
     "budgetSaved": "The new budget is in.",
     "budgetHostOnly": "Only the Executive Chef changes the budget.",
     "mode": {
-      "NONE": "Not shared",
-      "NONEHint": "Everyone pays for what they bring. Nothing to tally, nothing to settle.",
-      "BUDGET": "Shared, with a budget each",
-      "BUDGETHint": "You agree a figure now, before anybody shops, so it shapes what people write rather than judging their receipts afterwards.",
-      "NO_BUDGET": "Shared, no ceiling",
-      "NO_BUDGETHint": "The table splits whatever it comes to. Everyone records what they spent and the app says who owes whom."
-    }
+      "NONE": "No budget",
+      "NONEHint": "Everyone buys and pays for what they bring. Nothing to tally.",
+      "CAP": "A ceiling only",
+      "CAPHint": "Everyone pays for their own shopping and stays under an amount each. Nothing to split.",
+      "BUDGET": "Shared budget, with a ceiling",
+      "BUDGETHint": "The shopping is split equally, and stays under an amount each.",
+      "NO_BUDGET": "Shared budget, no limit",
+      "NO_BUDGETHint": "Whatever it comes to is split equally. Everyone records what they spent and the app says who owes whom."
+    },
+    "amountPerHead": "Ceiling each (€)",
+    "amountHint": "Everyone sees it before writing their recipe. The Executive Chef can change it all evening.",
+    "amountMissing": "Write the ceiling each, for example 12.50: the budget you chose needs one."
   },
   "themes": {
     "free": "Free",
@@ -2373,7 +2408,8 @@
     },
     "brush": "Colour to paint",
     "cycleHint": "Each tap moves on: all day → morning → afternoon → evening → nothing.",
-    "brushHint": "Every tap marks \"{{part}}\". Tap the colour again to go back to cycling."
+    "brushHint": "Every tap marks \"{{part}}\". Tap the colour again to go back to cycling.",
+    "allPast": "The marked days have already gone: mark new ones, from today on."
   },
   "sharedMenu": {
     "drawer": "Shared menu",
@@ -2426,6 +2462,39 @@
     "otherProposals": "Other proposals (only you see them)",
     "howItGoes": "Propose and vote. Once the Executive Chef sets the menu, proposals close and everyone says what they'll bring.",
     "ingredientN": "Ingredient {{n}}",
-    "anotherIngredient": "Another ingredient"
+    "anotherIngredient": "Another ingredient",
+    "closeDoor": "Close sign-ups",
+    "pass": {
+      "LOCKED": "Settle the menu, then dinner",
+      "DINNER": "Dinner is on",
+      "RESULTS": "The dinner is over"
+    }
+  },
+  "menuPoll": {
+    "title": "The table's vote",
+    "results": "Who won",
+    "hostHint": "Optional: it stays off until you turn it on. Choose one question or both.",
+    "question": {
+      "COOK": "Best cook",
+      "DISH": "Best recipe or ingredient"
+    },
+    "how": "One choice per question, and you can change it while the vote is open. Nobody sees who you voted for.",
+    "voted": "{{count}} of {{total}} have voted",
+    "votes_one": "{{count}} vote",
+    "votes_other": "{{count}} votes",
+    "noVotes": "No votes.",
+    "close": "Close the vote and show who won",
+    "reopen": "Reopen the vote",
+    "closedNote": "The vote is closed.",
+    "broughtBy": "brought by {{name}}",
+    "you": "that's you",
+    "yours": "yours",
+    "errors": {
+      "POLL_OFF": "This vote is not on.",
+      "POLL_CLOSED": "The vote is closed.",
+      "NOT_YOUR_OWN": "You cannot vote for yourself.",
+      "NOT_AN_OPTION": "It is no longer on the menu.",
+      "POLL_ONLY_AT_DINNER": "The vote opens on the day of the dinner."
+    }
   }
 }

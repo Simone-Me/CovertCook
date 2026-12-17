@@ -38,12 +38,16 @@ import { TurnBackRow } from '../../components/TurnBack'
 export function CostsPanel({
   roundId,
   status,
+  shared,
   budgetPerHead,
   currency,
   isHost,
 }: {
   roundId: string
   status: RoundStatus
+  /** False: only a ceiling, each paying their own (0125). Then there is
+   *  nothing to record and nothing to settle, just the number. */
+  shared: boolean
   budgetPerHead: number | null
   currency: string
   /** Only the Executive Chef moves the budget (0074). Everybody else reads it. */
@@ -68,7 +72,7 @@ export function CostsPanel({
 
   const { data: costs } = useQuery({
     queryKey: ['rounds', roundId, 'costs'],
-    enabled: !!roundId,
+    enabled: !!roundId && shared,
     queryFn: () => costsSoFar(roundId),
   })
 
@@ -91,7 +95,7 @@ export function CostsPanel({
   const settled = status === 'VOTING' || status === 'RESULTS' || status === 'ARCHIVED'
   const { data: settlement } = useQuery({
     queryKey: ['rounds', roundId, 'settlement'],
-    enabled: !!roundId && settled,
+    enabled: !!roundId && settled && shared,
     queryFn: () => settleCosts(roundId),
     retry: false,
   })
@@ -167,6 +171,8 @@ export function CostsPanel({
     <div className="stack">
       {error && <div className="error">{error}</div>}
 
+      <p style={{ margin: 0 }}>{t(`costs.mode.${shared ? (budgetPerHead !== null ? 'BUDGET' : 'NO_BUDGET') : 'CAP'}Hint`)}</p>
+
       {/* The number, and — for the Executive Chef only — the way to move it.
           Everyone else reads the same line without an arrow on it, which is
           exactly what the rule says: the budget is the table's, and one person
@@ -190,7 +196,7 @@ export function CostsPanel({
             value={budgetDraft}
             onChange={(e) => setBudgetDraft(e.target.value)}
           />
-          <p className="muted" style={{ margin: 0 }}>{t('costs.budgetHint')}</p>
+          <p className="muted" style={{ margin: 0 }}>{t(shared ? 'costs.budgetHint' : 'costs.amountHint')}</p>
           <button type="button" disabled={busy} onClick={saveBudget}>
             {t('actions.save')}
           </button>
@@ -214,6 +220,7 @@ export function CostsPanel({
         </div>
       )}
 
+      {shared && (
       <div>
         <label htmlFor={`spend-${roundId}`}>{t('costs.whatYouSpent')}</label>
         <input
@@ -235,6 +242,7 @@ export function CostsPanel({
         </button>
         {saved && <p className="muted">{t('costs.saved')}</p>}
       </div>
+      )}
 
       {/* The table, without the leaderboard. */}
       {costs && (

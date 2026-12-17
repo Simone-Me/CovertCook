@@ -16,7 +16,6 @@
 - [ ] Allergy/diet matching by meaning (today: words).
 - [ ] Error message and retry when the dinner list fails to load.
 - [ ] Test by hand the "can't make the date" notice and the tutorial when signed out.
-- [ ] Real table props instead of drawings.
 - [ ] Check the 194 country dish suggestions.
 
 ## Later, not decided

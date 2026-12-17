@@ -18,6 +18,21 @@ import {
   type VotingMode,
 } from './rpc'
 
+/** The four budgets, in the order they are offered: from nothing to agree on
+ *  to everything in one pot. The database says the same with two columns
+ *  (0125): whether costs are shared, and whether there is a number. */
+export const COST_CHOICES = ['NONE', 'CAP', 'BUDGET', 'NO_BUDGET'] as const
+export type CostChoice = (typeof COST_CHOICES)[number]
+
+/** The two that are not an answer until somebody types an amount. */
+export const needsAmount = (choice: CostChoice | undefined) => choice === 'CAP' || choice === 'BUDGET'
+
+/** The same four, read back from a dinner that exists. */
+export function costChoiceOf(round: { cost_mode: 'NONE' | 'SHARED'; budget_per_head: number | null }): CostChoice {
+  if (round.cost_mode === 'NONE') return round.budget_per_head === null ? 'NONE' : 'CAP'
+  return round.budget_per_head === null ? 'NO_BUDGET' : 'BUDGET'
+}
+
 /**
  * EVERY DECISION A DINNER IS MADE OF, IN ONE OBJECT.
  *
@@ -47,9 +62,10 @@ export interface RoundSetup {
   filRougeCategory: FilRougeCategory | null
   filRougeCode: string | null
   filRougeScope: FilRougeScope
-  /** NONE, or shared — with a ceiling agreed now, or without one. */
-  costMode: 'NONE' | 'BUDGET' | 'NO_BUDGET'
-  /** Typed by a person, so a string: '12.50'. Empty unless costMode is BUDGET. */
+  /** No budget; a ceiling with each paying their own (0125); shared under a
+   *  ceiling; shared without one. */
+  costMode: CostChoice
+  /** Typed by a person, so a string: '12.50'. Empty unless costMode needs one. */
   budget: string
   menuVisibility: MenuVisibility
   /** SECRET, or a menu cooked together (0114). Optional so a card saved
@@ -159,8 +175,8 @@ export interface EventAnswers {
   /** Who reads the dish names while the recipes are being written: nobody,
    *  everybody, or the Executive Chef alone. */
   menuVisible: MenuVisibility
-  costs: 'OWN' | 'SHARED' | 'BUDGET'
-  /** Typed by a person: '15' or '12.50'. Only read when costs is BUDGET. */
+  costs: CostChoice
+  /** Typed by a person: '15' or '12.50'. Only read when costs needs one. */
   budget: string
 }
 
@@ -178,8 +194,8 @@ export function setupFromAnswers(a: EventAnswers): RoundSetup {
     anonymity: a.codeNames ? 'ANONYMOUS' : 'OPEN',
     slotMode: a.courses ? 'CATEGORIES' : 'FREE',
     menuVisibility: a.menuVisible,
-    costMode: a.costs === 'OWN' ? 'NONE' : a.costs === 'SHARED' ? 'NO_BUDGET' : 'BUDGET',
-    budget: a.costs === 'BUDGET' ? a.budget : '',
+    costMode: a.costs,
+    budget: needsAmount(a.costs) ? a.budget : '',
   }
 }
 
@@ -212,10 +228,10 @@ export async function applySetup(name: string, setup: RoundSetup): Promise<strin
   if (setup.costMode !== 'NONE') {
     await setCostSettings({
       roundId,
-      mode: 'SHARED',
+      mode: setup.costMode === 'CAP' ? 'NONE' : 'SHARED',
       // Null is a real answer here and not a missing one: it is what "split it,
       // with no ceiling" means all the way down to the column.
-      budgetPerHead: setup.costMode === 'BUDGET' ? toCents(setup.budget) : null,
+      budgetPerHead: needsAmount(setup.costMode) ? toCents(setup.budget) : null,
     })
   }
 

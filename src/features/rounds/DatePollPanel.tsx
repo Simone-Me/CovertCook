@@ -9,6 +9,7 @@ import {
   setMyAvailability,
   type DatePollAnswer,
 } from '../../lib/rpc'
+import { stillToCome } from '../../lib/daylight'
 import type { RoundRow } from './hooks'
 
 /**
@@ -67,8 +68,9 @@ export interface Moment {
   names: string[]
 }
 
-/** Every day and part with at least one person, the most people first. */
-export function bestMoments(answers: DatePollAnswer[]): Moment[] {
+/** Every day and part still to come with at least one person, the most people
+ *  first. A moment that has gone is never the best one. */
+export function bestMoments(answers: DatePollAnswer[], now = new Date()): Moment[] {
   const byDay = new Map<string, DatePollAnswer[]>()
   for (const a of answers) byDay.set(a.day, [...(byDay.get(a.day) ?? []), a])
   const out: Moment[] = []
@@ -77,7 +79,7 @@ export function bestMoments(answers: DatePollAnswer[]): Moment[] {
       const names = rows
         .filter((r) => r.parts & part)
         .map((r) => r.display_name ?? r.secret_name ?? '?')
-      if (names.length) out.push({ day, part, names })
+      if (names.length && stillToCome(day, part, dayKey(now), now.getHours())) out.push({ day, part, names })
     }
   }
   // Most people first; then the evening (it is a dinner); then the earliest.
@@ -168,13 +170,14 @@ export function DatePollPanel({
   const moments = useMemo(() => bestMoments(answers ?? []), [answers])
   const top = moments[0]?.names.length ?? 0
   const bestDays = new Set(moments.filter((m) => m.names.length === top && top > 0).map((m) => m.day))
-  const answered = new Set((answers ?? []).map((a) => a.member_id)).size
+  const chosen = round.date_chosen_day
+  const today = dayKey(new Date())
+  // Somebody whose marked days have all gone has not answered any more.
+  const answered = new Set((answers ?? []).filter((a) => chosen || a.day >= today).map((a) => a.member_id)).size
   const deadline = round.date_poll_closes_at ? new Date(round.date_poll_closes_at) : null
   const ready = deadline ? deadline <= new Date() : seated > 0 && answered >= seated
-  const chosen = round.date_chosen_day
   const editable = !chosen && ['DRAFT', 'OPEN', 'LOCKED'].includes(round.status)
 
-  const today = dayKey(new Date())
   const fmtDay = (key: string, long = false) =>
     fromKey(key).toLocaleDateString(locale, long
       ? { weekday: 'long', day: 'numeric', month: 'long' }
@@ -462,6 +465,10 @@ export function DatePollPanel({
             </ul>
           )}
         </div>
+      )}
+
+      {editable && moments.length === 0 && (answers ?? []).length > 0 && (
+        <p className="muted" style={{ margin: 0 }}>{t('datePoll.allPast')}</p>
       )}
 
       {moments.length > 0 && !chosen && (

@@ -344,6 +344,9 @@ export default function App() {
       <main className="cloth">
         <AppRoutes />
       </main>
+      {/* The light of the hour, over every cloth and under every paper. After
+          <main>, because both are on the same layer and the later one wins. */}
+      <div className="daylight" aria-hidden="true" />
       <AppFooter />
     </BrowserRouter>
   )

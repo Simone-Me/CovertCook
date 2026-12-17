@@ -86,3 +86,26 @@ export function setBackdrop(backdrop: Backdrop) {
   write(BACKDROP_KEY, backdrop)
   applyBackdrop(backdrop)
 }
+
+/** What the drawers of a dinner are drawn as, all of them at once. */
+export const HOLDERS = ['envelopes', 'tickets', 'boards', 'trays', 'towels'] as const
+export type Holder = (typeof HOLDERS)[number]
+export const DEFAULT_HOLDER: Holder = 'envelopes'
+
+const HOLDER_KEY = 'covertcook.holder'
+
+export function getHolder(): Holder {
+  const raw = read(HOLDER_KEY)
+  return HOLDERS.find((h) => h === raw) ?? DEFAULT_HOLDER
+}
+
+/** Envelopes are the plain stylesheet; the others are styles/holders.css. */
+export function applyHolder(holder: Holder = getHolder()) {
+  if (holder === DEFAULT_HOLDER) delete document.documentElement.dataset.holder
+  else document.documentElement.dataset.holder = holder
+}
+
+export function setHolder(holder: Holder) {
+  write(HOLDER_KEY, holder)
+  applyHolder(holder)
+}

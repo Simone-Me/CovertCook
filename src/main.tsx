@@ -5,10 +5,13 @@ import { i18nReady } from './lib/i18n'
 import './index.css'
 import { AuthProvider } from './lib/auth'
 import App from './App.tsx'
-import { applyBackdrop, applyTextStep } from './lib/prefs'
+import { applyBackdrop, applyHolder, applyTextStep } from './lib/prefs'
+import { startDaylight } from './lib/daylight'
 
 applyTextStep()
 applyBackdrop()
+applyHolder()
+startDaylight()
 
 const queryClient = new QueryClient()
 

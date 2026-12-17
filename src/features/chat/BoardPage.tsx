@@ -6,7 +6,14 @@ import { BackToTable } from '../../components/BackToTable'
 import { Fold } from '../../components/Fold'
 import { ChatThread } from './ChatThread'
 import { FridgeBoard } from './FridgeBoard'
-import { getBoardUnread, getMyAssignment, getMyBriefOffers, getUnreadCount, pickChosenBrief } from '../../lib/rpc'
+import {
+  getBoardUnread,
+  getMyAssignment,
+  getMyBriefOffers,
+  getUnreadCount,
+  pickChosenBrief,
+  ROUND_PHASE_ORDER,
+} from '../../lib/rpc'
 import { useRound } from '../rounds/hooks'
 
 // Two different things, and now two folds rather than one long scroll.
@@ -26,10 +33,13 @@ export function BoardPage() {
   // The two threads: one with the chef you write for, one with the chef who
   // writes for you. Both exist only once the roulette has run.
   const { data: round } = useRound(roundId)
+  const dealt = !!round && ROUND_PHASE_ORDER.indexOf(round.status) >= ROUND_PHASE_ORDER.indexOf('ASSIGNED')
+  // A menu cooked together has no roulette, so no private threads either (0114).
+  const shared = round?.dinner_kind === 'SHARED_MENU'
 
   const { data: assignment } = useQuery({
     queryKey: ['rounds', roundId, 'my-assignment'],
-    enabled: !!roundId,
+    enabled: !!roundId && dealt,
     queryFn: () => getMyAssignment(roundId as string),
   })
 
@@ -40,7 +50,7 @@ export function BoardPage() {
     // it to call .filter() on — a throw during render, which is a blank page.
     // The row this screen wants is picked from the array instead.
     queryKey: ['rounds', roundId, 'my-brief'],
-    enabled: !!roundId,
+    enabled: !!roundId && dealt,
     queryFn: () => getMyBriefOffers(roundId as string).catch(() => []),
     select: pickChosenBrief,
   })
@@ -76,6 +86,11 @@ export function BoardPage() {
         <FridgeBoard roundId={roundId} isDinnerDay={round?.status === 'DINNER'} />
       </Fold>
 
+      {/* The fridge opens with your seat (0123); these two wait for the
+          roulette, and say so rather than opening on nothing. */}
+      {round && !dealt && !shared && <Fold title={t('board.yourChef')} locked={t('board.yourChefWaiting')} />}
+
+      {dealt && !shared && (
       <Fold title={t('board.yourChef')} hint={t('board.yourChefHelp')} aside={badge(chefNew)} defaultOpen={!!chefNew}>
         {/* Two conversations that look alike and are not alike: one is with
             the chef you are writing FOR, the other with the chef writing for
@@ -131,6 +146,7 @@ export function BoardPage() {
 
         {!assignment && !myBrief && <p className="muted">{t('rounds.waiting.assignment')}</p>}
       </Fold>
+      )}
     </div>
   )
 }

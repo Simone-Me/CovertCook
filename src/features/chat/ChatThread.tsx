@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../lib/auth'
@@ -14,6 +14,8 @@ import {
   type MessageTemplate,
 } from '../../lib/rpc'
 import { decodeIngredients, encodeIngredient, ingredientNames } from '../../lib/ingredients'
+import { useFullScreen } from '../../lib/useFullScreen'
+import { FullScreenBar } from './FullScreenBar'
 import { IngredientField } from './IngredientField'
 
 /** The second blank of the phrase that swaps two ingredients (0122). */
@@ -54,6 +56,10 @@ export function ChatThread({
   // visit: opening the thread marks everything read at once, and the next
   // refetch would otherwise wipe the marks before anybody saw them.
   const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set())
+  // As tall as its messages up to a point, then it scrolls inside; or the
+  // whole window, like the fridge.
+  const [full, setFull] = useFullScreen()
+  const boxRef = useRef<HTMLDivElement>(null)
 
   const { data: templates } = useQuery({
     queryKey: ['message-templates', locale],
@@ -87,6 +93,39 @@ export function ChatThread({
     if (unread.length > 0) setFresh((prev) => new Set([...prev, ...unread]))
     markThreadRead(pairingId).catch(() => {})
   }, [pairingId, thread])
+
+  // Opens on the first message not seen yet, or on the last one. A closed fold
+  // has no height to scroll, so opening it settles the box again.
+  const firstFresh = thread?.find((m) => fresh.has(m.message_id))?.message_id
+  const settle = useCallback(() => {
+    const box = boxRef.current
+    if (!box) return
+    const el = firstFresh ? box.querySelector(`[data-mid="${firstFresh}"]`) : null
+    if (el) box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 8
+    else box.scrollTop = box.scrollHeight
+  }, [firstFresh])
+
+  useEffect(() => {
+    const id = requestAnimationFrame(settle)
+    return () => cancelAnimationFrame(id)
+  }, [settle, full])
+
+  // Afterwards it follows the conversation only for somebody already reading
+  // the end of it, or who has just written.
+  const atEnd = useRef(true)
+  const count = thread?.length
+  const lastIsMine = thread?.[thread.length - 1]?.is_mine
+  useEffect(() => {
+    const box = boxRef.current
+    if (box && (lastIsMine || atEnd.current)) box.scrollTop = box.scrollHeight
+  }, [count, lastIsMine])
+
+  useEffect(() => {
+    const fold = boxRef.current?.closest('details')
+    const onToggle = () => settle()
+    fold?.addEventListener('toggle', onToggle)
+    return () => fold?.removeEventListener('toggle', onToggle)
+  }, [settle])
 
   // BOARD phrases belong to the whole table and are posted through
   // post_to_board, so they must not appear in a private thread's picker.
@@ -156,7 +195,17 @@ export function ChatThread({
   }
 
   return (
-    <div className="stack">
+    <div
+      className={`stack fridge-room thread-room thread-room--${side}${full ? ' is-full' : ''}`}
+      role={full ? 'dialog' : undefined}
+      aria-modal={full || undefined}
+      aria-label={full ? t(side === 'order' ? 'board.myOrder' : 'board.myDish') : undefined}
+    >
+      <FullScreenBar
+        full={full}
+        onToggle={() => setFull((v) => !v)}
+        title={[t(side === 'order' ? 'board.myOrder' : 'board.myDish'), otherName].filter(Boolean).join(' · ')}
+      />
       {error && <div className="error">{error}</div>}
       <Popup open={limited} title={t('chat.limitTitle')} onClose={() => setLimited(false)}>
         <p>{t('chat.limitBody')}</p>
@@ -165,7 +214,15 @@ export function ChatThread({
       {/* Your words on the right, theirs on the left, each stopping short of the
           other side. The colour says which of the two conversations this is:
           blue for the order, orange for the dish. */}
-      <div className={`thread thread--${side}`}>
+      <div
+        className={`thread thread--${side}`}
+        ref={boxRef}
+        tabIndex={0}
+        onScroll={(e) => {
+          const box = e.currentTarget
+          atEnd.current = box.scrollHeight - box.scrollTop - box.clientHeight < 24
+        }}
+      >
         {fresh.size > 0 && (
           <p>
             <span className="newcount">{t('chat.newCount', { count: fresh.size })}</span>
@@ -179,6 +236,7 @@ export function ChatThread({
             return (
               <li
                 key={m.message_id}
+                data-mid={m.message_id}
                 className={`bubble${m.is_mine ? ' is-mine' : ''}${fresh.has(m.message_id) ? ' is-new' : ''}`}
               >
                 <span className="bubble__who">

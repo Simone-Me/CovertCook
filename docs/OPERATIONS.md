@@ -37,8 +37,8 @@ and Redirect URLs must be `https://covertcook.fr`, matching `VITE_APP_BASE_URL`;
 otherwise links silently point elsewhere. `npm run mail:templates` renders previews.
 
 ## Notifications
-Web push for six moments: someone asks to join, you are approved, cook assigned,
-recipe arrived, voting open, results. Rotating the VAPID keys kills every
+Web push for seven moments: someone asks to join, you are approved, cook assigned,
+recipe arrived, voting open, results, the host offers you the role. Rotating the VAPID keys kills every
 subscription. Test from Profile → Notifications. Not bugs: you never get your
 own action; iOS needs the app on the home screen; Brave needs Google push enabled.
 

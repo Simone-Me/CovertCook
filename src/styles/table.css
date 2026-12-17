@@ -97,6 +97,32 @@
   box-shadow: none;
 }
 
+/* Finished, not waiting: your order is with its cook. Faded so it is not taken
+ * for the dish still to cook, but it opens like any other — so the words stay
+ * dark enough to read and it still lifts under a finger. */
+.env--done {
+  background: color-mix(in srgb, var(--env) 72%, #a39a8c);
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.env--done::before {
+  opacity: 0;
+}
+
+.env--done::after,
+.env--done .env__ico {
+  opacity: 0.45;
+}
+
+.env--done .env__name {
+  font-weight: 500;
+}
+
+.env--done .env__meta {
+  opacity: 0.9;
+}
+
 .env--waiting .env__meta {
   transition: font-size 0.18s ease;
 }
@@ -157,6 +183,15 @@
 
 /* One badge type, never a dot competing with a count. Cleared on open,
  * never on a timer — a badge that fades by itself stops meaning anything. */
+.env + .letter {
+  margin-top: 8px;
+}
+
+/* "Soon", stamped on a drawer that is waiting: order slips only (holders.css). */
+.env__soon {
+  display: none;
+}
+
 .env__pip {
   flex: none;
   font-size: 11px;
@@ -269,36 +304,13 @@
   color: var(--accent);
 }
 
-/* Props: objects cropped by the screen edge, so the page reads as a detail
- * of a larger table. Placeholders until real top-down renders exist — one
- * camera angle and one light source for all of them, or the table stops
- * being a table. */
-.prop {
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-}
-
-/* The room the props stand in, and — this is the point — its edge.
- *
- * The objects are placed to run off the sides on purpose: a plate half out of
- * frame is what says the screen is a detail of a bigger table. But "runs off
- * the edge" and "is not there" are the same thing only if something actually
- * cuts it off. Nothing did, so on a phone the plate and the glass at their
- * negative offsets widened the document instead: the dinner opened able to
- * pan sideways into empty cloth, and a swipe meant to scroll the page slid it
- * right and left the paper hanging off-centre.
- *
- * `clip` rather than `hidden` deliberately. Both cut the picture at the same
- * line; only `hidden` makes this a scroll container, which would have moved
- * the panning problem in here rather than removed it, and would have cost the
- * sticky header its anchor.
- */
+/* The dinner's page: the cloth reaches the edges of the screen, and nothing
+ * on it may make the page pan sideways. `clip`, not `hidden`: hidden would make
+ * a scroll container and cost the sticky header its anchor. */
 .table-scene {
   position: relative;
   min-height: 100%;
-  /* The page's own padding, given back as the frame's, so the cloth reaches
-     the screen edge and the props are cut there rather than 16px early. */
+  /* The page's own padding, given back as the frame's. */
   margin: -16px;
   padding: 16px;
   overflow-x: clip;
@@ -725,6 +737,21 @@
 
 .fold__hint {
   margin-top: 0;
+}
+
+/* Not yet: the row is dimmed, the reason is not. */
+.fold--locked .fold__summary {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.fold--locked .fold__summary .fold__title {
+  color: inherit;
+}
+
+.fold__why {
+  margin: -4px 2px 14px 20px;
+  font-size: 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1487,7 +1514,12 @@
   --side-ink: var(--dish-ink);
 }
 
+/* As tall as what has been said, up to about a screenful of it; then it
+   scrolls inside, and the writing line stays in reach. */
 .thread {
+  max-height: min(380px, 52vh);
+  overflow-y: auto;
+  scrollbar-width: thin;
   padding: 12px;
   border: 1px solid var(--side-edge);
   border-radius: var(--radius-paper);
@@ -4564,6 +4596,20 @@ button.fridge-room__toggle {
   min-height: 0;
 }
 
+/* A private thread, full screen: the conversation takes what the writing line
+   leaves. */
+.thread-room.is-full > .thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.thread-room.is-full > form {
+  flex: none;
+  max-height: 55%;
+  overflow-y: auto;
+}
+
 .fridge-write {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -5106,8 +5152,6 @@ button.smenu__addrow {
   html:is([data-backdrop='grass'], [data-backdrop='wood'], [data-backdrop='cloth']) main.cloth,
   html:is([data-backdrop='grass'], [data-backdrop='wood'], [data-backdrop='cloth']) .table-scene.cloth {
     background: none;
-    /* Room all round, so the props are shown whole rather than cut off. */
-    overflow: visible;
   }
 
   html:is([data-backdrop='grass'], [data-backdrop='wood'], [data-backdrop='cloth']) main.cloth::before,
@@ -5246,6 +5290,133 @@ button.smenu__addrow {
   }
 }
 
+/* "Big tablecloth" on a phone: the cloth moves to its own layer too, so the
+ * light below can fall on it. */
+@media (max-width: 899px) {
+  html[data-backdrop='cloth'] main.cloth,
+  html[data-backdrop='cloth'] .table-scene.cloth {
+    background: none;
+  }
+
+  html[data-backdrop='cloth'] main.cloth::before,
+  html[data-backdrop='cloth'] .table-scene.cloth::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--cloth-ground);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        var(--cloth-check) 0 var(--cloth-square),
+        transparent var(--cloth-square) calc(var(--cloth-square) * 2)
+      ),
+      repeating-linear-gradient(
+        90deg,
+        var(--cloth-check) 0 var(--cloth-square),
+        transparent var(--cloth-square) calc(var(--cloth-square) * 2)
+      );
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * The light of the hour (lib/daylight.ts sets data-light from the phone's
+ * clock). One fixed layer over the cloth and the ground, under every paper:
+ * nothing readable is ever tinted. Flat gradients, no animation, no blending
+ * and no blur, so it is painted once and then costs nothing to keep.
+ * In the evening the light is only a line along the edge of the papers.
+ * ------------------------------------------------------------------------- */
+.daylight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+html[data-backdrop='none'] .daylight {
+  display: none;
+}
+
+html[data-light='dawn'] .daylight {
+  background: linear-gradient(200deg, rgba(255, 214, 190, 0.5), rgba(255, 236, 200, 0.2) 55%, rgba(120, 140, 190, 0.3));
+}
+
+html[data-light='day'] .daylight {
+  background: url('/backgrounds/leaves.svg') top center / cover no-repeat;
+}
+
+@media (min-width: 900px) {
+  html[data-light='day'] .daylight {
+    background-position: top right;
+    background-size: 640px auto;
+  }
+}
+
+html[data-light='sunset'] .daylight {
+  background:
+    linear-gradient(
+      140deg,
+      transparent 18%,
+      rgba(255, 226, 150, 0.34) 26% 33%,
+      transparent 41% 50%,
+      rgba(255, 226, 150, 0.28) 57% 61%,
+      transparent 69%
+    ),
+    linear-gradient(215deg, rgba(255, 160, 50, 0.42), rgba(214, 96, 30, 0.36) 45%, rgba(84, 32, 24, 0.5));
+}
+
+html[data-light='evening'] .daylight {
+  background: linear-gradient(180deg, rgba(14, 14, 44, 0.66), rgba(22, 14, 34, 0.74));
+}
+
+/* Lamplight: the papers go from white to candle cream, and the only light is a
+ * thin warm line along their edge. */
+html[data-light='evening']:not([data-backdrop='none']) {
+  --glow: 0 0 0 1px rgba(255, 206, 138, 0.5), 0 0 6px rgba(255, 186, 104, 0.22);
+  --paper: #efe5d3;
+  --paper-solid: #f1e8d7;
+  --paper-edge: transparent;
+  --paper-shadow: var(--glow);
+  --env: #e9dec7;
+  --env-flap: #eee4d0;
+  --env-flap-end: #e0d1b4;
+  --pass-env: #d5dce3;
+  --env-shadow: var(--glow);
+  --env-shadow-lift: 0 0 0 1.5px rgba(255, 214, 150, 0.75), 0 0 8px rgba(255, 186, 104, 0.32);
+}
+
+html[data-light='evening']:not([data-backdrop='none']) :is(header.app-header, .app-foot) {
+  --bg: var(--paper-solid);
+}
+
+/* Only what lies on the table is lit from below, not a card inside a paper. */
+html[data-light='evening']:not([data-backdrop='none']) :is(.sheet, .paper, .letter) > * {
+  --paper-shadow: 0 3px 8px rgba(120, 30, 30, 0.12);
+  --env-shadow: var(--paper-shadow);
+}
+
+/* See-through paper would turn dark with the table: in the evening a waiting
+ * envelope is faded piece by piece, and its words stay readable. */
+html[data-light='evening']:not([data-backdrop='none'], [data-holder]) .env--waiting {
+  opacity: 1;
+  background: color-mix(in srgb, var(--env) 62%, #6d6474);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+html[data-light='evening']:not([data-backdrop='none'], [data-holder]) .env--waiting::before {
+  opacity: 0;
+}
+
+html[data-light='evening']:not([data-backdrop='none'], [data-holder]) .env--waiting .env__ico {
+  opacity: 0.5;
+}
+
+html[data-light='evening']:not([data-backdrop='none'], [data-holder]) .env--waiting .env__meta {
+  opacity: 0.95;
+}
+
 /* The four choices in the profile, each with a patch of what it looks like. */
 .backdrops {
   display: grid;
@@ -5338,4 +5509,70 @@ button.backdrops__pick.is-on {
   height: 100%;
   padding: 10px;
   border-radius: 6px;
+}
+
+/* The small vote of a shared menu (MenuPoll, 0126). */
+.menupoll__switch {
+  gap: 10px;
+}
+
+.menupoll__switch input,
+.menupoll__option input {
+  width: auto;
+  flex: none;
+  margin: 0;
+}
+
+.menupoll__q {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menupoll__q legend {
+  padding: 0 0 6px;
+  font-weight: 700;
+}
+
+.menupoll__option,
+.menupoll__results li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.menupoll__option:has(input:checked),
+.menupoll__results .is-top {
+  border: 2px solid var(--ok);
+}
+
+.menupoll__option.is-own {
+  background: transparent;
+}
+
+.menupoll__name {
+  flex: 1;
+  color: var(--text);
+  min-width: 0;
+}
+
+.menupoll__who {
+  display: block;
+}
+
+.menupoll__results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }

@@ -13,7 +13,10 @@ import { DoorRules } from './DoorRules'
 import { BackToTable } from '../../components/BackToTable'
 import {
   applySetup,
+  COST_CHOICES,
   DEFAULT_SETUP,
+  needsAmount,
+  type CostChoice,
   type RoundSetup,
 } from '../../lib/roundSetup'
 import {
@@ -23,6 +26,7 @@ import {
   saveSetup,
   PRO_REQUIRED,
   THEME_LOCKED,
+  toCents,
   TOO_MANY_PRESETS,
   type RoundAccess,
   type RoundAnonymity,
@@ -54,13 +58,6 @@ const ANONYMITY_ORDER: RoundAnonymity[] = ['ANONYMOUS', 'SPY', 'OPEN']
 // One is the game. Two and three are the same game with room to be kind to
 // your cook — and they are what Crème actually buys.
 const RECIPE_COUNTS = [1, 2, 3]
-
-// Not the database's own `cost_mode`, which has two values: this is the
-// question as a host is actually asked it, and "shared" splits into "with a
-// number we agreed" and "without one". Both are cost_mode = SHARED; what
-// separates them is whether budget_per_head is null.
-type CostChoice = RoundSetup['costMode']
-const COST_MODES: CostChoice[] = ['NONE', 'BUDGET', 'NO_BUDGET']
 
 /**
  * THE LONG FORM, ON ITS OWN PAGE.
@@ -203,6 +200,12 @@ export function CustomRoundPage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+    // Two of the four budgets are a number. Without one the dinner would be
+    // made with a different rule from the one chosen.
+    if (needsAmount(costMode) && toCents(budget) === null) {
+      setError(t('costs.amountMissing'))
+      return
+    }
     setSubmitting(true)
     try {
       const roundId = await applySetup(name, current())
@@ -447,8 +450,8 @@ export function CustomRoundPage() {
             title={t('rounds.group.budget')}
             hint={t('costs.label')}
             aside={
-              costMode === 'BUDGET' && budget
-                ? budget
+              needsAmount(costMode) && budget
+                ? `${t(`costs.mode.${costMode}`)} · ${budget}`
                 : t(`costs.mode.${costMode}`)
             }
           >
@@ -456,7 +459,7 @@ export function CustomRoundPage() {
               name="cost-mode"
               value={costMode}
               onChange={(v) => setCostMode(v as CostChoice)}
-              options={COST_MODES.map((code) => ({
+              options={COST_CHOICES.map((code) => ({
                 value: code,
                 label: t(`costs.mode.${code}`),
                 hint: t(`costs.mode.${code}Hint`),
@@ -464,9 +467,9 @@ export function CustomRoundPage() {
             />
             <p className="muted">{t('costs.shareFixed')}</p>
 
-            {costMode === 'BUDGET' && (
+            {needsAmount(costMode) && (
               <div className="stack">
-                <label htmlFor="budget">{t('costs.budgetPerHead')}</label>
+                <label htmlFor="budget">{t('costs.amountPerHead')}</label>
                 <input
                   id="budget"
                   inputMode="decimal"
@@ -474,7 +477,7 @@ export function CustomRoundPage() {
                   value={budget}
                   onChange={(e) => setBudget(e.target.value)}
                 />
-                <p className="muted">{t('costs.budgetHint')}</p>
+                <p className="muted">{t('costs.amountHint')}</p>
                 {/* The one line of this kind left in the fixed groups, and it
                     earns it: WHETHER the table splits is settled here for
                     good, while the number itself moves all evening (0074).
@@ -618,6 +621,8 @@ export function CustomRoundPage() {
           {saved && <p className="muted" style={{ margin: 0 }}>{t('rounds.presets.saved')}</p>}
         </div>
 
+        {/* Said here as well: the one at the top is a long scroll away. */}
+        {error && <div className="error">{error}</div>}
         <button type="submit" disabled={submitting}>
           {t('rounds.createIt')}
         </button>
